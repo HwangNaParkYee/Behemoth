@@ -1,5 +1,6 @@
 import React from 'react';
 import ProblemPage from './pages/ProblemPage';  // ProblemPage 임포트 추가
+import ProblemDetailPage from './pages/ProblemDetailPage';  // ProblemDetailPage 임포트 추가
 import { Route, Routes } from 'react-router-dom';
 import Header from './components/Header';  // HeaderBar 임포트
 import Home from "./pages/Home"; // 추가된 메인 페이지
@@ -19,6 +20,7 @@ function App() {
           <Route path="/login" element={<Login />} /> {/*로그인 페이지*/}
           <Route path="/signup" element={<SignUp />} /> {/*회원가입 페이지*/}
 
+          <Route path="/problemDetail/:problemNumber" element={<ProblemDetailPage />} /> {/* 문제 상세 페이지 */}
         </Routes>
       </div>
     </div>
