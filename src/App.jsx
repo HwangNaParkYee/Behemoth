@@ -1,11 +1,12 @@
 import React from 'react';
-import ProblemPage from './pages/ProblemPage';  // ProblemPage 임포트 추가
 import ProblemDetailPage from './pages/ProblemDetailPage';  // ProblemDetailPage 임포트 추가
 import { Route, Routes } from 'react-router-dom';
 import Header from './components/Header';  // HeaderBar 임포트
 import Home from "./pages/Home"; // 추가된 메인 페이지
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
+import Problems from "./pages/Problems";
+import Footer from './components/Footer';
 
 function App() {
   return (
@@ -16,13 +17,13 @@ function App() {
       <div className="pt-20"> {/* pt-20: 상단 네비게이션 바 아래로 여백을 줍니다 */}
         <Routes>
          <Route path="/home" element={<Home />} /> {/* 메인 페이지 추가 */}
-          <Route path="/board" element={<ProblemPage />} /> {/* 문제 게시판 페이지 */}
+          <Route path="/problems" element={<Problems />} />  {/* ✅ 문제 게시판*/}
           <Route path="/login" element={<Login />} /> {/*로그인 페이지*/}
           <Route path="/signup" element={<SignUp />} /> {/*회원가입 페이지*/}
-
           <Route path="/problemDetail/:problemNumber" element={<ProblemDetailPage />} /> {/* 문제 상세 페이지 */}
         </Routes>
       </div>
+      <Footer/>
     </div>
   );
 }
