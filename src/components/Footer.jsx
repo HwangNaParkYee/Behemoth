@@ -1,6 +1,6 @@
 const Footer = () => {
   return (
-    <footer className="bg-gray-100 py-10 mt-10 text-gray-700">
+    <footer className="bg-gray-100 py-10 mt- text-gray-700">
       <div className="w-full max-w-5xl mx-auto px-6">
         {/* 상단: 3개 섹션 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">

@@ -6,7 +6,6 @@ import Home from "./pages/Home"; // 추가된 메인 페이지
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
 import Problems from "./pages/Problems";
-import Footer from './components/Footer';
 
 function App() {
   return (
@@ -23,7 +22,6 @@ function App() {
           <Route path="/problemDetail/:problemNumber" element={<ProblemDetailPage />} /> {/* 문제 상세 페이지 */}
         </Routes>
       </div>
-      <Footer/>
     </div>
   );
 }

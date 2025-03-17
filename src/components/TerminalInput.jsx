@@ -33,7 +33,7 @@ const TerminalInput = () => {
 
   return (
     <div className="bg-black text-green-500 font-mono p-4 rounded-lg w-full max-w-3xl mx-auto my-6">
-      <div className="h-48 overflow-y-auto border-b border-gray-700 pb-2">
+      <div className="h-80 overflow-y-auto border-b border-gray-700 pb-2">
         {output.map((line, index) => (
           <p key={index} className="text-sm">{line}</p>
         ))}

@@ -1,4 +1,21 @@
-const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
+const getDifficultyColor = (level) => {
+    switch (level) {
+      case "Lv.1":
+        return "bg-green-200 text-green-900";
+      case "Lv.2":
+        return "bg-lime-200 text-lime-900";
+      case "Lv.3":
+        return "bg-yellow-200 text-yellow-900";
+      case "Lv.4":
+        return "bg-orange-200 text-orange-900";
+      case "Lv.5":
+        return "bg-red-200 text-red-900";
+      default:
+        return "bg-gray-200 text-gray-900";
+    }
+  };
+  
+  const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
     let problems = [
       { id: 1000, title: "폴더 이동하기", level: "Lv.5", solved: 120, successRate: 60 },
       { id: 1001, title: "현재 위치를 출력하기", level: "Lv.3", solved: 98, successRate: 65 },
@@ -8,74 +25,46 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
       { id: 1005, title: "파일을 복사하여 백업", level: "Lv.3", solved: 110, successRate: 57 },
     ];
   
-    // 검색 필터 적용
-    if (searchQuery) {
-      problems = problems.filter(
-        (p) =>
-          p.title.includes(searchQuery) || p.id.toString().includes(searchQuery)
-      );
-    }
-  
-    // 난이도 필터 적용
-    if (difficulty !== "전체") {
-      problems = problems.filter((p) => p.level === difficulty);
-    }
-  
-    // 정렬 적용
-    if (sortBy === "solved") {
-      problems.sort((a, b) => b.solved - a.solved);
-    } else if (sortBy === "successRate") {
-      problems.sort((a, b) => b.successRate - a.successRate);
-    }
-  
     return (
-      <div className="bg-white shadow-md rounded-lg p-4 w-full">
+      <div className="w-full">
         <h2 className="text-lg font-bold mb-3 text-gray-800">📌 문제 리스트</h2>
   
-        <table className="w-full border-collapse border-spacing-0 text-sm">
+        <table className="w-full border border-gray-300 border-collapse text-sm">
           <thead>
-            <tr className="bg-blue-500 text-white text-left">
-              <th className="p-3">번호</th>
-              <th className="p-3">문제 제목</th>
-              <th className="p-3">난이도</th>
-              <th className="p-3">완료</th>
-              <th className="p-3">정답률</th>
+            <tr className="bg-gray-100 text-left text-gray-700 border-b-2 border-gray-400">
+              <th className="px-4 py-2 border border-gray-300">번호</th>
+              <th className="px-4 py-2 border border-gray-300">문제 제목</th>
+              <th className="px-4 py-2 border border-gray-300">난이도</th>
+              <th className="px-4 py-2 border border-gray-300 text-right w-24">완료</th>
+              <th className="px-4 py-2 border border-gray-300">정답률</th>
             </tr>
           </thead>
           <tbody>
-            {problems.length > 0 ? (
-              problems.map((problem, index) => (
-                <tr key={index} className="border-b hover:bg-gray-100 transition">
-                  <td className="p-3 font-semibold text-gray-700">{problem.id}</td>
-                  <td className="p-3 text-blue-700 font-medium hover:underline cursor-pointer">
-                    {problem.title}
-                  </td>
-                  <td className="p-3">
-                    <span className="bg-blue-100 text-blue-900 px-2 py-1 rounded-full text-xs">
-                      {problem.level}
-                    </span>
-                  </td>
-                  <td className="p-3 text-center font-semibold text-gray-700">
-                    {problem.solved}명
-                  </td>
-                  <td className="p-3">
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div
-                        className="bg-green-500 h-2 rounded-full transition-all"
-                        style={{ width: `${problem.successRate}%` }}
-                      ></div>
-                    </div>
-                    <span className="text-xs text-gray-600 ml-2">{problem.successRate}%</span>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="5" className="text-center p-4 text-gray-500">
-                  검색 결과가 없습니다.
+            {problems.map((problem, index) => (
+              <tr key={index} className="border-b border-gray-200 hover:bg-gray-100 transition">
+                <td className="px-4 py-2 border border-gray-300 font-semibold text-gray-700">{problem.id}</td>
+                <td className="px-4 py-2 border border-gray-300 text-blue-700 font-medium hover:underline cursor-pointer">
+                  {problem.title}
+                </td>
+                <td className="px-4 py-2 border border-gray-300">
+                  <span className={`px-2 py-1 rounded-full text-xs ${getDifficultyColor(problem.level)}`}>
+                    {problem.level}
+                  </span>
+                </td>
+                <td className="px-4 py-2 border border-gray-300 text-right font-semibold text-gray-700 w-24">
+                  {problem.solved} <span className="inline-block text-sm text-gray-500">명</span>
+                </td>
+                <td className="px-4 py-2 border border-gray-300">
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div
+                      className="bg-green-500 h-2 rounded-full transition-all"
+                      style={{ width: `${problem.successRate}%` }}
+                    ></div>
+                  </div>
+                  <span className="text-xs text-gray-600 ml-2">{problem.successRate}%</span>
                 </td>
               </tr>
-            )}
+            ))}
           </tbody>
         </table>
       </div>
