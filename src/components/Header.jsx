@@ -5,7 +5,7 @@ const Header = () => {
     <header className="bg-white shadow-md py-6 fixed top-0 w-full z-50">
       <div className="w-full max-w-5xl mx-auto flex justify-between items-center px-4">
         {/* 로고 */}
-        <Link to="/home" className="text-xl font-bold text-gray-800">
+        <Link to="/" className="text-xl font-bold text-gray-800">
           Behemoth
         </Link>
 
@@ -19,7 +19,7 @@ const Header = () => {
               <Link to="/problems" className="hover:text-blue-600">문제 게시판</Link>
             </li>
             <li>
-              <Link to="/blog" className="hover:text-blue-600">질문 게시판</Link>
+              <Link to="/articles" className="hover:text-blue-600">질문 게시판</Link>
             </li>
             <li>
               <Link to="/signup" className="hover:text-blue-600">회원가입</Link>
