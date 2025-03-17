@@ -1,7 +1,6 @@
-import React from 'react';
-import ProblemDetailPage from './pages/ProblemDetail';  // ProblemDetailPage 임포트 추가
+import React from 'react';  // ProblemDetailPage 임포트 추가
 import { Route, Routes } from 'react-router-dom';
-import Header from './components/Header';  // HeaderBar 임포트
+import Header from './components/PublicComponents/Header';  // HeaderBar 임포트
 import Home from "./pages/Home"; // 추가된 메인 페이지
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
