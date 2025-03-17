@@ -4,6 +4,7 @@ import ProblemDetailPage from './pages/ProblemDetailPage';  // ProblemDetailPage
 import { Route, Routes } from 'react-router-dom';
 import HeaderBar from './components/HeaderBar';  // HeaderBar 임포트
 import Home from "./pages/Home"; // 추가된 메인 페이지
+import Login from "./pages/Login";  // ✅ Login import 추가
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
       <div className="pt-20"> {/* pt-20: 상단 네비게이션 바 아래로 여백을 줍니다 */}
         <Routes>
          <Route path="/home" element={<Home />} /> {/* 메인 페이지 추가 */}
+         <Route path="/login" element={<Login />} /> {/* ✅ 로그인 경로 */}
           <Route path="/board" element={<ProblemPage />} /> {/* 문제 게시판 페이지 */}
           <Route path="/problemDetail/:problemNumber" element={<ProblemDetailPage />} /> {/* 문제 상세 페이지 */}
         </Routes>
