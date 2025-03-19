@@ -1,14 +1,38 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Login = () => {
   const [userId, setUserId] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+  const navigate = useNavigate(); // 로그인 성공 시 이동
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    console.log("로그인 시도:", { userId, password, rememberMe });
+    
+    try {
+      const response = await fetch("http://localhost:8080/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ memberId: userId, password }),
+      });
+      
+      const result = await response.text();
+      if (response.ok) {
+        console.log("로그인 성공:", result);
+        localStorage.setItem("token", result); // ✅ JWT 토큰 로컬스토리지에 저장
+        alert("로그인 성공!");
+        navigate("/"); // 로그인 성공 후 홈으로 이동
+      } else {
+        console.error("로그인 실패:", result);
+        alert("로그인 실패. 아이디 또는 비밀번호를 확인하세요.");
+      }
+    } catch (error) {
+      console.error("로그인 요청 오류:", error);
+      alert("서버 연결에 문제가 발생했습니다.");
+    }
   };
 
   return (
@@ -16,7 +40,6 @@ const Login = () => {
       <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
         <h2 className="text-2xl font-bold text-gray-800 text-center mb-6">Log in</h2>
 
-        {/* 로그인 폼 */}
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="block text-gray-600 text-sm mb-1">UserID</label>
@@ -40,7 +63,6 @@ const Login = () => {
             />
           </div>
 
-          {/* 기억하기 체크박스 */}
           <div className="flex items-center">
             <input
               type="checkbox"
@@ -51,7 +73,6 @@ const Login = () => {
             <label className="text-gray-600 text-sm">Remember me</label>
           </div>
 
-          {/* 로그인 버튼 */}
           <button
             type="submit"
             className="w-full bg-gray-400 text-white py-2 rounded-md hover:bg-gray-500 transition"
@@ -60,24 +81,12 @@ const Login = () => {
           </button>
         </form>
 
-        {/* 비밀번호 찾기 & 회원가입 링크 */}
         <div className="text-center mt-4 text-sm text-gray-600">
           <Link to="#" className="hover:underline">Forgot your password?</Link>
         </div>
         <div className="text-center mt-2 text-sm">
           Don’t have an account?{" "}
           <Link to="/signup" className="text-blue-600 hover:underline">Sign up</Link>
-        </div>
-
-        {/* 소셜 로그인 */}
-        <div className="mt-6">
-          <p className="text-center text-gray-500 text-sm">Or continue with</p>
-          <div className="flex justify-center mt-3 space-x-4">
-            <button className="text-blue-600 text-2xl">🔵</button>
-            <button className="text-gray-900 text-2xl">🍏</button>
-            <button className="text-red-600 text-2xl">🔴</button>
-            <button className="text-blue-400 text-2xl">🔷</button>
-          </div>
         </div>
       </div>
     </div>
