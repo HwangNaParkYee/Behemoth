@@ -13,11 +13,11 @@ const ProblemInfoTable = ({ problem }) => {
         </thead>
         <tbody>
           <tr className="text-gray-800">
-            <td className="p-2">{problem.lengthLimit || "N/A"}</td> {/* 길이 제한 */}
-            <td className="p-2">{problem.submissions || "N/A"}</td> {/* 제출 */}
-            <td className="p-2">{problem.correct || "N/A"}</td> {/* 정답 */}
-            <td className="p-2">{problem.solved || "N/A"}</td> {/* 맞힌 사람 */}
-            <td className="p-2">{problem.correctRate ? problem.correctRate.toFixed(2) + "%" : "N/A"}</td> {/* 정답률 */}
+            <td className="p-2">{problem.lengthLimit || "N/A"}</td>
+            <td className="p-2">{problem.submissions || "N/A"}</td>
+            <td className="p-2">{problem.correct || "N/A"}</td>
+            <td className="p-2">{problem.solved || "N/A"}</td>
+            <td className="p-2">{problem.correctRate ? problem.correctRate.toFixed(2) + "%" : "N/A"}</td>
           </tr>
         </tbody>
       </table>
