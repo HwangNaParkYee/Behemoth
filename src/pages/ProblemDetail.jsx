@@ -46,7 +46,13 @@ const ProblemDetail = () => {
         <ProblemDescription />
 
         {/* 코드 작성 & 실행 */}
-        <ProblemConsole code={code} setCode={setCode} output={output} setOutput={setOutput} />
+        <ProblemConsole
+          code={code}
+          setCode={setCode}
+          output={output}
+          setOutput={setOutput}
+          problemId={id} // ProblemConsole에 문제 ID 전달
+        />
 
         {/* 힌트 보기 */}
         <ProblemHint showHint={showHint} setShowHint={setShowHint} />
