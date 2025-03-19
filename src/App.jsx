@@ -7,8 +7,10 @@ import SignUp from "./pages/SignUp";
 import Problems from "./pages/Problems";
 import ProblemDetail from "./pages/ProblemDetail";
 import ProblemSubmissions from "./pages/ProblemSubmissions";
+import ProblemMySubmissions from "./pages/ProblemMySubmissions";
 import ProblemQuestions from "./pages/ProblemQuestions";
 import SubmissionDetail from "./pages/SubmissionDetail";
+
 
 
 function App() {
@@ -25,7 +27,7 @@ function App() {
           <Route path="/signup" element={<SignUp />} /> {/*회원가입 페이지*/}
           <Route path="/problem/:id" element={<ProblemDetail />} /> {/* 문제 상세 페이지 */}
           <Route path="/problem/:id/submissions" element={<ProblemSubmissions />} /> {/* 문제로 필터링 된 제출현황황 */}
-          <Route path="/problem/:id/my-submissions" element={<ProblemSubmissions />} />  {/* 문제+유저로 필터링 된 제출현황 */}
+          <Route path="/problem/:id/my-submissions" element={<ProblemMySubmissions />} />  {/* 문제+유저로 필터링 된 제출현황 */}
           <Route path="/problem/:id/questions" element={<ProblemQuestions />} /> {/* 문제로 필터링 된 제출현황 */}
           <Route path="/submission/:submissionId" element={<SubmissionDetail />} /> {/* 제출답안 자세히 보기기 */}
         </Routes>
