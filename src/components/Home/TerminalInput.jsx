@@ -35,7 +35,7 @@ const TerminalInput = () => {
 
   // "Hello world :)" 글자 시간차로 나타내는 효과
   useEffect(() => {
-    const text = "Hello world :)";
+    const text = "Heello world :)";
     let index = 0;
 
     const interval = setInterval(() => {
