@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
 const Header = () => {
   const [userId, setUserId] = useState(null); // 로그인된 사용자 ID 상태
   const navigate = useNavigate();
+  const location = useLocation(); // 페이지 URL 변경 감지
 
-  // 컴포넌트가 마운트될 때 토큰을 확인하여 로그인 상태를 확인합니다.
+  // 페이지 변경 시마다 localStorage에서 사용자 정보를 업데이트
   useEffect(() => {
     const token = localStorage.getItem("token");
 
     if (token) {
-      // 토큰이 존재하면 서버로부터 사용자 정보를 가져옵니다.
       const fetchUserId = async () => {
         try {
           const response = await fetch("http://localhost:8080/getMemberId", {
@@ -37,7 +37,7 @@ const Header = () => {
     } else {
       setUserId(null); // 토큰이 없으면 사용자 ID 초기화
     }
-  }, []); // 빈 배열을 넣으면 페이지가 렌더링될 때만 실행
+  }, [location]); // location이 변경될 때마다 실행
 
   // 로그아웃 처리
   const handleLogout = () => {
