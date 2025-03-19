@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
   const [problems, setProblems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
-  // getDifficultyColor 함수 정의
+  // 난이도 색상 설정
   const getDifficultyColor = (level) => {
     switch (level) {
       case "Lv.1":
@@ -22,55 +24,60 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
     }
   };
 
-  // 컴포넌트가 마운트 될 때 데이터를 가져옵니다.
+  // API에서 문제 목록 가져오기
   useEffect(() => {
     const fetchProblems = async () => {
       try {
         const response = await fetch("http://localhost:8080/findByAllProblem");
         const data = await response.json();
 
-        // correct 값을 successRate로 매핑
         const formattedProblems = data.map((problem) => ({
           ...problem,
-          successRate: problem.correct, // correct 값으로 successRate 매핑
+          successRate: problem.correct, // correct 값을 successRate로 사용
         }));
 
-        setProblems(formattedProblems); // 받아온 데이터를 상태에 저장
+        setProblems(formattedProblems);
       } catch (error) {
         console.error("문제 데이터를 가져오는 데 실패했습니다.", error);
       } finally {
-        setLoading(false); // 데이터 로딩이 끝났음을 표시
+        setLoading(false);
       }
     };
 
     fetchProblems();
-  }, []); // 빈 배열을 넣어 처음 한 번만 호출되게 합니다.
+  }, []);
 
-  // 필터링 및 정렬 로직
+  // 🔍 **필터링 및 정렬 적용**
+  let filteredProblems = [...problems];
+
   if (searchQuery) {
-    problems = problems.filter((p) =>
+    filteredProblems = filteredProblems.filter((p) =>
       p.title.includes(searchQuery) || p.problemNumber.toString().includes(searchQuery)
     );
   }
 
   if (difficulty !== "전체") {
-    problems = problems.filter((p) => p.level === difficulty);
+    filteredProblems = filteredProblems.filter((p) => p.level === difficulty);
   }
 
   if (sortBy === "solved") {
-    problems.sort((a, b) => b.solved - a.solved);
+    filteredProblems.sort((a, b) => b.solved - a.solved);
   } else if (sortBy === "successRate") {
-    problems.sort((a, b) => b.successRate - a.successRate);
+    filteredProblems.sort((a, b) => b.successRate - a.successRate);
   }
 
-  // 로딩 중일 때는 로딩 메시지를 표시
+  // 로딩 중일 때 스피너 표시
   if (loading) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex justify-center items-center h-40">
+        <span className="text-gray-500">⏳ Loading...</span>
+      </div>
+    );
   }
 
   return (
     <div className="w-full">
-      <h2 className="text-lg font-bold mb-3 text-gray-800">문제 리스트</h2>
+      <h2 className="text-lg font-bold mb-3 text-gray-800">📌 문제 리스트</h2>
 
       <table className="w-full border border-gray-300 border-collapse text-sm">
         <thead>
@@ -83,12 +90,12 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
           </tr>
         </thead>
         <tbody>
-          {problems.length > 0 ? (
-            problems.map((problem) => (
+          {filteredProblems.length > 0 ? (
+            filteredProblems.map((problem) => (
               <tr
                 key={problem.problemId}
                 className="border-b border-gray-200 hover:bg-gray-100 transition cursor-pointer"
-                onClick={() => window.location.href = `/problem/${problem.problemId}`}
+                onClick={() => navigate(`/problem/${problem.problemId}`)}
               >
                 <td className="px-4 py-2 border border-gray-300 font-semibold text-gray-700">
                   {problem.problemNumber}
@@ -111,14 +118,16 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
                       style={{ width: `${problem.successRate}%` }}
                     ></div>
                   </div>
-                  <span className="text-xs text-gray-600 ml-2">{problem.successRate.toFixed(2)}%</span>
+                  <span className="text-xs text-gray-600 ml-2">
+                    {problem.successRate.toFixed(2)}%
+                  </span>
                 </td>
               </tr>
             ))
           ) : (
             <tr>
               <td colSpan="5" className="text-center py-4 text-gray-500">
-                검색 결과가 없습니다.
+                ❌ 검색 결과가 없습니다.
               </td>
             </tr>
           )}
