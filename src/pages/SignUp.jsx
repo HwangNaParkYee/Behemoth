@@ -1,14 +1,37 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const SignUp = () => {
   const [userId, setUserId] = useState("");
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
-  
-  const handleSignUp = (e) => {
+  const navigate = useNavigate();
+
+  const handleSignUp = async (e) => {
     e.preventDefault();
-    console.log("회원가입 시도:", { userId, password });
+
+    try {
+      const response = await fetch("http://localhost:8080/signUp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ memberId: userId, password }),
+      });
+
+      const result = await response.text();
+      if (response.ok) {
+        console.log("회원가입 성공:", result);
+        alert("회원가입 성공! 로그인 페이지로 이동합니다.");
+        navigate("/login");
+      } else {
+        console.error("회원가입 실패:", result);
+        alert("회원가입 실패. 다시 시도해 주세요.");
+      }
+    } catch (error) {
+      console.error("회원가입 요청 오류:", error);
+      alert("서버 연결에 문제가 발생했습니다.");
+    }
   };
 
   return (
@@ -21,14 +44,9 @@ const SignUp = () => {
           Lorem ipsum dolor sit amet, consectetur adipiscing elit.
         </p>
 
-        {/* 회원가입 폼 */}
         <form onSubmit={handleSignUp} className="space-y-4">
-          {/* User ID */}
           <div>
-            <label className="block text-gray-600 text-sm mb-1">
-              UserID
-              <span className="ml-2 text-gray-400 text-xs">(We will use your email as your user ID)</span>
-            </label>
+            <label className="block text-gray-600 text-sm mb-1">UserID</label>
             <input
               type="email"
               value={userId}
@@ -38,7 +56,6 @@ const SignUp = () => {
             />
           </div>
 
-          {/* Password */}
           <div>
             <label className="block text-gray-600 text-sm mb-1">Password</label>
             <div className="relative">
@@ -59,34 +76,13 @@ const SignUp = () => {
             </div>
           </div>
 
-          {/* 비밀번호 조건 */}
-          <ul className="text-xs text-gray-500 space-y-1">
-            <li>✔ Use 8 or more characters</li>
-            <li>✔ Use upper and lower case letters (e.g. Aa)</li>
-            <li>✔ Use a number (e.g. 1234)</li>
-            <li>✔ Use a symbol (e.g. !@#$)</li>
-          </ul>
-
-          {/* 회원가입 버튼 */}
           <button
             type="submit"
             className="w-full bg-black text-white py-2 rounded-md hover:bg-gray-800 transition"
           >
-            Sign in
+            Sign Up
           </button>
         </form>
-
-        {/* 이용약관 & 로그인 링크 */}
-        <p className="text-center text-xs text-gray-500 mt-4">
-          By creating an account, you agree to the{" "}
-          <Link to="#" className="underline">
-            Terms of use
-          </Link>{" "}
-          and{" "}
-          <Link to="#" className="underline">
-            Privacy Policy
-          </Link>.
-        </p>
 
         <div className="text-center text-sm mt-4">
           Already have an account?{" "}
