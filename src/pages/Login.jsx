@@ -8,6 +8,8 @@ const Login = () => {
 
   const handleLogin = (e) => {
     e.preventDefault();
+
+   
     console.log("로그인 시도:", { userId, password, rememberMe });
   };
 
