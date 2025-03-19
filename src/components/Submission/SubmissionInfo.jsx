@@ -5,6 +5,7 @@ const SubmissionInfo = ({ submission, submissionId }) => {
           <thead>
             <tr className="bg-gray-100 border-b border-gray-300">
               <th className="p-2 text-left">제출 ID</th>
+              <th className="p-2 text-left">문제 번호</th>
               <th className="p-2 text-left">사용자</th>
               <th className="p-2 text-left">제출 날짜</th>
               <th className="p-2 text-left">정답 여부</th>
@@ -13,6 +14,7 @@ const SubmissionInfo = ({ submission, submissionId }) => {
           <tbody>
             <tr className="border-b border-gray-200">
               <td className="p-2">{submissionId}</td>
+              <td className="p-2">{submission.problemNumber}</td>
               <td className="p-2">{submission.memberId}</td>
               <td className="p-2">{new Date(submission.createDate).toLocaleString()}</td>
               <td className="p-2">
