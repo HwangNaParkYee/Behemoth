@@ -9,6 +9,8 @@ const Login = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    console.log("로그인 시도:", { userId, password, rememberMe });
+
     
     try {
       const response = await fetch("http://localhost:8080/login", {

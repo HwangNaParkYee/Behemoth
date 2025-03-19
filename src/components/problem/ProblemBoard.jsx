@@ -1,47 +1,71 @@
-const getDifficultyColor = (level) => {
-  switch (level) {
-    case "Lv.1":
-      return "bg-green-200 text-green-900";
-    case "Lv.2":
-      return "bg-lime-200 text-lime-900";
-    case "Lv.3":
-      return "bg-yellow-200 text-yellow-900";
-    case "Lv.4":
-      return "bg-orange-200 text-orange-900";
-    case "Lv.5":
-      return "bg-red-200 text-red-900";
-    default:
-      return "bg-gray-200 text-gray-900";
-  }
-};
+import { useState, useEffect } from "react";
 
 const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
-  let problems = [
-    { id: 1, number: 1000, title: "폴더 이동하기", level: "Lv.5", solved: 120, successRate: 60 },
-    { id: 2, number: 1001, title: "현재 위치를 출력하기", level: "Lv.3", solved: 98, successRate: 65 },
-    { id: 3, number: 1002, title: "파일 내용 출력하기", level: "Lv.2", solved: 150, successRate: 55 },
-    { id: 4, number: 1003, title: "공백이 들어간 문자열 출력", level: "Lv.1", solved: 132, successRate: 58 },
-    { id: 5, number: 1004, title: "입출력문 이해력 테스트", level: "Lv.4", solved: 145, successRate: 62 },
-    { id: 6, number: 1005, title: "파일을 복사하여 백업", level: "Lv.3", solved: 110, successRate: 57 },
-  ];
+  const [problems, setProblems] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // ✅ 1. 검색어 필터링
+  // getDifficultyColor 함수 정의
+  const getDifficultyColor = (level) => {
+    switch (level) {
+      case "Lv.1":
+        return "bg-green-200 text-green-900";
+      case "Lv.2":
+        return "bg-lime-200 text-lime-900";
+      case "Lv.3":
+        return "bg-yellow-200 text-yellow-900";
+      case "Lv.4":
+        return "bg-orange-200 text-orange-900";
+      case "Lv.5":
+        return "bg-red-200 text-red-900";
+      default:
+        return "bg-gray-200 text-gray-900";
+    }
+  };
+
+  // 컴포넌트가 마운트 될 때 데이터를 가져옵니다.
+  useEffect(() => {
+    const fetchProblems = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/findByAllProblem");
+        const data = await response.json();
+
+        // correct 값을 successRate로 매핑
+        const formattedProblems = data.map((problem) => ({
+          ...problem,
+          successRate: problem.correct, // correct 값으로 successRate 매핑
+        }));
+
+        setProblems(formattedProblems); // 받아온 데이터를 상태에 저장
+      } catch (error) {
+        console.error("문제 데이터를 가져오는 데 실패했습니다.", error);
+      } finally {
+        setLoading(false); // 데이터 로딩이 끝났음을 표시
+      }
+    };
+
+    fetchProblems();
+  }, []); // 빈 배열을 넣어 처음 한 번만 호출되게 합니다.
+
+  // 필터링 및 정렬 로직
   if (searchQuery) {
-    problems = problems.filter((p) => 
-      p.title.includes(searchQuery) || p.number.toString().includes(searchQuery)
+    problems = problems.filter((p) =>
+      p.title.includes(searchQuery) || p.problemNumber.toString().includes(searchQuery)
     );
   }
 
-  // ✅ 2. 난이도 필터링
   if (difficulty !== "전체") {
     problems = problems.filter((p) => p.level === difficulty);
   }
 
-  // ✅ 3. 정렬 적용
   if (sortBy === "solved") {
-    problems.sort((a, b) => b.solved - a.solved); // 많이 푼 순 정렬
+    problems.sort((a, b) => b.solved - a.solved);
   } else if (sortBy === "successRate") {
-    problems.sort((a, b) => b.successRate - a.successRate); // 정답률 높은 순 정렬
+    problems.sort((a, b) => b.successRate - a.successRate);
+  }
+
+  // 로딩 중일 때는 로딩 메시지를 표시
+  if (loading) {
+    return <div>Loading...</div>;
   }
 
   return (
@@ -54,7 +78,7 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
             <th className="px-4 py-2 border border-gray-300">번호</th>
             <th className="px-4 py-2 border border-gray-300">문제 제목</th>
             <th className="px-4 py-2 border border-gray-300">난이도</th>
-            <th className="px-4 py-2 border border-gray-300 text-right w-24">완료</th>
+            <th className="px-4 py-2 border border-gray-300 text-right w-24">즐겨찾기</th>
             <th className="px-4 py-2 border border-gray-300">정답률</th>
           </tr>
         </thead>
@@ -62,12 +86,12 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
           {problems.length > 0 ? (
             problems.map((problem) => (
               <tr
-                key={problem.id}
+                key={problem.problemId}
                 className="border-b border-gray-200 hover:bg-gray-100 transition cursor-pointer"
-                onClick={() => window.location.href = `/problem/${problem.id}`}
+                onClick={() => window.location.href = `/problem/${problem.problemId}`}
               >
                 <td className="px-4 py-2 border border-gray-300 font-semibold text-gray-700">
-                  {problem.number}
+                  {problem.problemNumber}
                 </td>
                 <td className="px-4 py-2 border border-gray-300 text-blue-700 font-medium hover:underline">
                   {problem.title}
@@ -78,7 +102,7 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
                   </span>
                 </td>
                 <td className="px-4 py-2 border border-gray-300 text-right font-semibold text-gray-700 w-24">
-                  {problem.solved} <span className="inline-block text-sm text-gray-500">명</span>
+                  {problem.likes} <span className="inline-block text-sm text-gray-500">명</span>
                 </td>
                 <td className="px-4 py-2 border border-gray-300">
                   <div className="w-full bg-gray-200 rounded-full h-2">
@@ -87,7 +111,7 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
                       style={{ width: `${problem.successRate}%` }}
                     ></div>
                   </div>
-                  <span className="text-xs text-gray-600 ml-2">{problem.successRate}%</span>
+                  <span className="text-xs text-gray-600 ml-2">{problem.successRate.toFixed(2)}%</span>
                 </td>
               </tr>
             ))
