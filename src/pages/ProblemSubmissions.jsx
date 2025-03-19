@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import ProblemHeader from "../components/problem/ProblemHeader";
@@ -7,52 +7,33 @@ import SubmissionTable from "../components/Submission/SubmissionTable";
 
 const ProblemSubmissions = ({ isMySubmission = false }) => {
   const { id } = useParams();
+  const [submissions, setSubmissions] = useState([]);
 
-  // 🔥 예제 데이터 (API 연결 전까지 사용)
-  const sampleSubmissions = [
-    {
-      id: 1,
-      problemNumber: id,
-      memberId: "user123",
-      answer: "print('Hello World')",
-      createDate: "2025-03-18T10:00:00Z",
-      isRight: true,
-    },
-    {
-      id: 2,
-      problemNumber: id,
-      memberId: "coder456",
-      answer: "System.out.println('Hello')",
-      createDate: "2025-03-18T10:05:00Z",
-      isRight: false,
-    },
-    {
-      id: 3,
-      problemNumber: id,
-      memberId: "dev789",
-      answer: "console.log('Hello')",
-      createDate: "2025-03-18T10:10:00Z",
-      isRight: true,
-    },
-    {
-      id: 4,
-      problemNumber: id,
-      memberId: "pythonista",
-      answer: "print(Hello)",
-      createDate: "2025-03-18T10:15:00Z",
-      isRight: false,
-    },
-    {
-      id: 5,
-      problemNumber: id,
-      memberId: "java_master",
-      answer: "public static void main...",
-      createDate: "2025-03-18T10:20:00Z",
-      isRight: true,
-    },
-  ];
+  useEffect(() => {
+    const fetchSubmissions = async () => {
+      try {
+        const token = localStorage.getItem("token"); // JWT 토큰 가져오기
+        const response = await fetch(`http://localhost:8080/reviews/problem/${id}`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`, // 헤더에 토큰 추가
+          },
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setSubmissions(data);
+        } else {
+          console.error("문제 제출 기록 불러오기 실패");
+        }
+      } catch (error) {
+        console.error("API 요청 중 오류 발생:", error);
+      }
+    };
 
-  const [submissions, setSubmissions] = useState(sampleSubmissions);
+    fetchSubmissions();
+  }, [id]);
 
   return (
     <div className="w-full">
