@@ -20,7 +20,7 @@ function App() {
       <div className="pt-20"> {/* pt-20: 상단 네비게이션 바 아래로 여백을 줍니다 */}
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/problems" element={<Problems />} />  {/* ✅ 문제 게시판*/}
+          <Route path="/problems" element={<Problems />} />  {/* 문제 게시판*/}
           <Route path="/login" element={<Login />} /> {/*로그인 페이지*/}
           <Route path="/signup" element={<SignUp />} /> {/*회원가입 페이지*/}
           <Route path="/problem/:id" element={<ProblemDetail />} /> {/* 문제 상세 페이지 */}
