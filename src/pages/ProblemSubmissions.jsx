@@ -17,13 +17,17 @@ const ProblemSubmissions = ({ isMySubmission = false }) => {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`, // 헤더에 토큰 추가
+            Authorization: `${token}`, // 헤더에 토큰 추가
           },
         });
         
         if (response.ok) {
           const data = await response.json();
-          setSubmissions(data);
+
+          // 최신순으로 정렬 (createDate 기준으로 내림차순)
+          const sortedData = data.sort((a, b) => new Date(b.createDate) - new Date(a.createDate));
+
+          setSubmissions(sortedData);
         } else {
           console.error("문제 제출 기록 불러오기 실패");
         }
