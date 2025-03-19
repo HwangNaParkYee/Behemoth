@@ -34,8 +34,14 @@ const ProblemMySubmissions = () => {
         }
 
         const data = await response.json();
-        setSubmissions(data); // 제출 데이터 상태에 저장
-      } catch (err) {
+
+        // 최신순으로 정렬 (createDate 기준으로 내림차순)
+        const sortedData = data.sort((a, b) => new Date(b.createDate) - new Date(a.createDate));
+
+        setSubmissions(sortedData);
+
+      
+    } catch (err) {
         setError(err.message);
       } finally {
         setLoading(false);
