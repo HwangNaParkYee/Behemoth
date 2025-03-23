@@ -1,4 +1,3 @@
-// 📁 components/Question/QuestionCommentForm.jsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -6,27 +5,41 @@ const QuestionCommentForm = ({ questionId, onSubmitComment }) => {
   const token = localStorage.getItem("token");
   const isLoggedIn = !!token;
   const navigate = useNavigate();
-
   const [commentContent, setCommentContent] = useState("");
 
-  const handleSubmit = () => {
-    if (!commentContent) {
+  const handleSubmit = async () => {
+    if (!commentContent.trim()) {
       alert("댓글 내용을 입력해주세요.");
       return;
     }
 
-    // memberId는 실제 사용 시 API에서 가져와야 함 (예시는 하드코딩)
-    const comment = {
-      questionId,
-      memberId: "현재로그인사용자", // 추후 서버에서 가져오기
-      content: commentContent,
-      createDate: new Date().toISOString(),
-    };
+    try {
+      const response = await fetch("http://localhost:8080/comments/save", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token,
+        },
+        body: JSON.stringify({
+          articleId: questionId,   // ✅ articleId와 content 전송
+          content: commentContent,
+        }),
+      });
 
-    onSubmitComment(comment);
+      if (!response.ok) throw new Error("댓글 등록 실패");
 
-    // 입력창 초기화
-    setCommentContent("");
+      const result = await response.json();
+      console.log("✅ 댓글 등록 성공:", result);
+
+      // 상위에서 상태 갱신을 위한 콜백 호출
+      onSubmitComment(result);
+
+      // 입력창 초기화
+      setCommentContent("");
+    } catch (error) {
+      console.error("❌ 댓글 등록 중 오류:", error);
+      alert("댓글 등록에 실패했습니다.");
+    }
   };
 
   return (

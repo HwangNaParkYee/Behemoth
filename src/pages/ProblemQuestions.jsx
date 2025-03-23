@@ -12,37 +12,30 @@ const ProblemQuestions = () => {
   const [filtered, setFiltered] = useState([]);
 
   useEffect(() => {
-    // ✅ 예시 데이터 (API 연동 전)
-    const dummyQuestions = [
-      {
-        id: 1,
-        problemNumber: parseInt(id),
-        title: "chmod 권한 설정이 안돼요",
-        content: "파일에 권한을 줬는데 실행이 안돼요. 도와주세요!",
-        code: "chmod +x script.sh",
-        memberId: "linux_guru",
-        likes: 5,
-        updateDate: "2025-03-24T10:30:00",
-        commentCount: 2,
-      },
-      {
-        id: 2,
-        problemNumber: parseInt(id),
-        title: "ls 옵션 정리가 안돼요",
-        content: "ls -alh의 의미가 헷갈려요",
-        code: "ls -alh",
-        memberId: "dev_novice",
-        likes: 2,
-        updateDate: "2025-03-22T14:10:00",
-        commentCount: 1,
-      },
-    ];
+    const fetchQuestions = async () => {
+      try {
+        const res = await fetch(`http://localhost:8080/article/findByProblemId/${id}`);
+        if (!res.ok) throw new Error("데이터 요청 실패");
 
-    setQuestions(dummyQuestions);
-    setFiltered(dummyQuestions);
+        const data = await res.json();
+
+        // commentNumbers → commentCount 로 이름 맞춰줌
+        const formatted = data.map((q) => ({
+          ...q,
+          problemNumber: q.problemId, // 기존 컴포넌트에서 problemNumber를 기대
+          commentCount: q.commentNumbers,
+        }));
+
+        setQuestions(formatted);
+        setFiltered(formatted);
+      } catch (err) {
+        console.error("❌ 문제별 질문 불러오기 실패:", err);
+      }
+    };
+
+    fetchQuestions();
   }, [id]);
 
-  // 🔍 검색 핸들러
   const handleSearch = (filter, keyword) => {
     const lowerKeyword = keyword.toLowerCase();
 
@@ -54,7 +47,7 @@ const ProblemQuestions = () => {
           return q.title.toLowerCase().includes(lowerKeyword);
         case "작성자":
           return q.memberId.toLowerCase().includes(lowerKeyword);
-        default: // 전체
+        default:
           return (
             q.title.toLowerCase().includes(lowerKeyword) ||
             q.memberId.toLowerCase().includes(lowerKeyword)
@@ -73,10 +66,10 @@ const ProblemQuestions = () => {
         {/* 문제 상단 버튼 */}
         <ProblemHeader id={id} />
 
-        {/* 🔍 검색 바 추가 */}
+        {/* 검색 바 */}
         <QuestionSearchBar onSearch={handleSearch} />
 
-        {/* 질문 목록 테이블 */}
+        {/* 질문 테이블 */}
         <QuestionTable questions={filtered} />
       </div>
 
