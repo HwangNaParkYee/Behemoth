@@ -10,6 +10,10 @@ import ProblemSubmissions from "./pages/ProblemSubmissions";
 import ProblemMySubmissions from "./pages/ProblemMySubmissions";
 import ProblemQuestions from "./pages/ProblemQuestions";
 import SubmissionDetail from "./pages/SubmissionDetail";
+import QuestionDetail from "./pages/QuestionDetail";
+import AllQuestions from './pages/AllQuestions';
+import QuestionCreate from "./pages/QuestionCreate";
+
 
 
 
@@ -28,8 +32,13 @@ function App() {
           <Route path="/problem/:id" element={<ProblemDetail />} /> {/* 문제 상세 페이지 */}
           <Route path="/problem/:id/submissions" element={<ProblemSubmissions />} /> {/* 문제로 필터링 된 제출현황황 */}
           <Route path="/problem/:id/my-submissions" element={<ProblemMySubmissions />} />  {/* 문제+유저로 필터링 된 제출현황 */}
-          <Route path="/problem/:id/questions" element={<ProblemQuestions />} /> {/* 문제로 필터링 된 제출현황 */}
           <Route path="/submission/:submissionId" element={<SubmissionDetail />} /> {/* 제출답안 자세히 보기기 */}
+          <Route path="/problem/:id/questions" element={<ProblemQuestions />} /> {/* 문제로 필터링 된 질문게시판 */}
+          <Route path="/questions/:questionId" element={<QuestionDetail />} /> {/* 질문 게시판 상세 페이지지 */}
+          <Route path="/questions" element={<AllQuestions />} />  {/* 모든 질문 게시판 조회 */}
+          <Route path="/questions/new" element={<QuestionCreate />} />  {/* 질문 게시판 작성 */}
+
+
         </Routes>
       </div>
     </div>
