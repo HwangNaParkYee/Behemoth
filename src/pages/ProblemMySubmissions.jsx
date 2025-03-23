@@ -1,78 +1,78 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";  // useNavigate 추가
-import SubmissionTable from "../components/Submission/SubmissionTable"; // 제출 테이블 컴포넌트
+import { useParams, useNavigate } from "react-router-dom";
+import SubmissionTable from "../components/Submission/SubmissionTable";
 import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import ProblemHeader from "../components/problem/ProblemHeader";
 
 const ProblemMySubmissions = () => {
-  const { id } = useParams(); // `id`는 problemId를 나타냄
-  const navigate = useNavigate(); // useNavigate 사용
+  const { id } = useParams(); // 문제 ID
+  const navigate = useNavigate();
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchSubmissions = async () => {
-      const token = localStorage.getItem("token"); // 로컬스토리지에서 토큰 가져오기
+      const token = localStorage.getItem("token");
       if (!token) {
         alert("로그인이 필요합니다.");
-        navigate("/login"); // 토큰이 없으면 로그인 페이지로 리디렉션
+        navigate("/login");
         return;
       }
 
       try {
         const response = await fetch(`http://localhost:8080/reviews/problem_member/${id}`, {
-          method: "GET",
           headers: {
-            "Authorization": `${token}`, // Authorization 헤더에 Bearer 토큰 포함
+            Authorization: `${token}`,
           },
         });
 
-        if (!response.ok) {
-          throw new Error("서버에서 제출 데이터를 가져오는 데 실패했습니다.");
-        }
-
+        if (!response.ok) throw new Error("서버에서 제출 데이터를 가져오는 데 실패했습니다.");
         const data = await response.json();
 
-        // 최신순으로 정렬 (createDate 기준으로 내림차순)
-        const sortedData = data.sort((a, b) => new Date(b.createDate) - new Date(a.createDate));
-
-        setSubmissions(sortedData);
-
-      
-    } catch (err) {
-        setError(err.message);
+        const sorted = data.sort((a, b) => new Date(b.createDate) - new Date(a.createDate));
+        setSubmissions(sorted);
+      } catch (err) {
+        setError(err.message || "알 수 없는 오류가 발생했습니다.");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchSubmissions(); // 컴포넌트가 마운트될 때 API 호출
-  }, [id, navigate]); // navigate를 의존성 배열에 추가
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
-
-  if (error) {
-    return <div>Error: {error}</div>;
-  }
+    fetchSubmissions();
+  }, [id, navigate]);
 
   return (
     <div className="w-full">
-      {/* 광고 배너 */}
       <BannerSection />
 
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         {/* 문제 상단 버튼 */}
         <ProblemHeader id={id} />
 
-        {/* 제출 목록 테이블 */}
-        <SubmissionTable submissions={submissions} />
+        {/* 제목 */}
+        <h1 className="text-2xl font-bold text-gray-800">🧾 나의 제출 기록</h1>
+
+        {/* 에러 */}
+        {error && (
+          <div className="bg-red-100 text-red-700 border border-red-300 p-4 rounded-md shadow">
+            ⚠️ {error}
+          </div>
+        )}
+
+        {/* 로딩 */}
+        {loading ? (
+          <div className="text-gray-500 text-center py-10">⌛ 제출 기록을 불러오는 중입니다...</div>
+        ) : submissions.length === 0 ? (
+          <div className="text-gray-500 text-center py-10">
+            😥 아직 이 문제에 대한 제출 기록이 없습니다.
+          </div>
+        ) : (
+          <SubmissionTable submissions={submissions} />
+        )}
       </div>
 
-      {/* 푸터 추가 */}
       <Footer />
     </div>
   );
