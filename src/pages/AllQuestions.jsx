@@ -2,40 +2,42 @@ import { useEffect, useState } from "react";
 import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import QuestionTable from "../components/Question/QuestionTable";
-import QuestionSearchBar from "../components/Question/QuestionSearchBar"; // 🔍 검색바 추가
+import QuestionSearchBar from "../components/Question/QuestionSearchBar";
 
 const AllQuestions = () => {
   const [questions, setQuestions] = useState([]);
   const [filtered, setFiltered] = useState([]);
 
   useEffect(() => {
-    const dummyQuestions = [
-      {
-        id: 1,
-        problemNumber: 1000,
-        title: "chmod 권한 설정이 안돼요",
-        content: "파일에 권한을 줬는데 실행이 안돼요. 도와주세요!",
-        code: "chmod +x script.sh",
-        memberId: "linux_guru",
-        likes: 5,
-        updateDate: "2025-03-24T10:30:00",
-        commentCount: 2,
-      },
-      {
-        id: 2,
-        problemNumber: 1001,
-        title: "ls 옵션 정리가 안돼요",
-        content: "ls -alh의 의미가 헷갈려요",
-        code: "ls -alh",
-        memberId: "dev_novice",
-        likes: 2,
-        updateDate: "2025-03-22T14:10:00",
-        commentCount: 1,
-      },
-    ];
+    const fetchQuestions = async () => {
+      try {
+        const res = await fetch("http://localhost:8080/article/findByAll");
+        if (!res.ok) throw new Error("질문 목록을 불러오지 못했습니다.");
 
-    setQuestions(dummyQuestions);
-    setFiltered(dummyQuestions); // 초기값 설정
+        const data = await res.json();
+
+        // 백엔드 응답을 프론트 형식에 맞게 매핑
+        const mapped = data.map((q) => ({
+          id: q.id,
+          problemNumber: q.problemId,
+          title: q.title,
+          content: "", // content는 상세 요청에서 받으므로 여기선 생략
+          code: "",    // code도 생략
+          memberId: q.memberId,
+          likes: q.likes,
+          updateDate: q.updateDate,
+          commentCount: q.commentsNumber,
+        }));
+
+        setQuestions(mapped);
+        setFiltered(mapped);
+      } catch (err) {
+        console.error("❌ 에러:", err);
+        alert("질문 데이터를 불러오는 중 오류가 발생했습니다.");
+      }
+    };
+
+    fetchQuestions();
   }, []);
 
   // 검색 필터 처리 함수

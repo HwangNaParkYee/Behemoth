@@ -20,16 +20,16 @@ const AskQuestion = () => {
       return;
     }
 
-    // 사용자 정보 받아오기
-    fetch("http://localhost:8080/getMemberId", {
-      headers: { Authorization: token },
-    })
-      .then((res) => res.text())
-      .then((id) => setUserId(id))
-      .catch(() => {
-        alert("사용자 정보를 불러오지 못했습니다.");
-        navigate("/");
-      });
+    // // 사용자 정보 받아오기
+    // fetch("http://localhost:8080/getMemberId", {
+    //   headers: { Authorization: token },
+    // })
+    //   .then((res) => res.text())
+    //   .then((id) => setUserId(id))
+    //   .catch(() => {
+    //     alert("사용자 정보를 불러오지 못했습니다.");
+    //     navigate("/");
+    //   });
 
     // 자동 문제 번호 추천
     fetch("http://localhost:8080/getMaxProblemNumber")
@@ -38,7 +38,7 @@ const AskQuestion = () => {
       .catch(() => setProblemNumber(""));
   }, [navigate]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     // 유효성 검사
@@ -46,18 +46,39 @@ const AskQuestion = () => {
       setError("제목, 내용, 문제 번호는 필수입니다.");
       return;
     }
+
     if (isNaN(problemNumber)) {
       setError("문제 번호는 숫자만 입력 가능합니다.");
       return;
     }
 
-    const questionData = { title, content, code, problemNumber };
+    const token = localStorage.getItem("token");
+    const questionData = {
+      title,
+      content,
+      code,
+      problemId: Number(problemNumber),
+    };
 
-    console.log("제출할 질문:", questionData);
-    // TODO: API 요청
+    try {
+      const res = await fetch("http://localhost:8080/article/save", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token,
+        },
+        body: JSON.stringify(questionData),
+      });
 
-    alert("질문이 등록되었습니다!");
-    navigate("/questions");
+      if (!res.ok) throw new Error("서버 오류로 질문 등록 실패");
+
+      const result = await res.json();
+      alert(`질문이 성공적으로 등록되었습니다!\n[문제 ${result.problemNumber}] ${result.title}`);
+      navigate("/questions");
+    } catch (err) {
+      console.error(err);
+      setError("질문 등록에 실패했습니다. 다시 시도해주세요.");
+    }
   };
 
   return (
