@@ -6,17 +6,21 @@ import QuestionCommentList from "../components/Question/QuestionCommentList";
 import QuestionCommentForm from "../components/Question/QuestionCommentForm";
 
 const QuestionDetail = () => {
-  const { questionId } = useParams(); // ✅ 수정된 부분
+  const { questionId } = useParams();
   const [question, setQuestion] = useState(null);
+  const [liked, setLiked] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [refreshComments, setRefreshComments] = useState(false); // ✅ 추가
+
 
   useEffect(() => {
     const fetchQuestion = async () => {
       try {
-        const res = await fetch(`http://localhost:8080/article/get/${questionId}`); // ✅ 수정
+        const res = await fetch(`http://localhost:8080/article/get/${questionId}`);
         if (!res.ok) throw new Error("질문 데이터를 불러올 수 없습니다.");
         const data = await res.json();
 
-        const mapped = {
+        setQuestion({
           id: data.articleId,
           problemNumber: data.problemNumber,
           title: data.title,
@@ -25,16 +29,54 @@ const QuestionDetail = () => {
           memberId: data.memberName,
           likes: data.likes,
           updateDate: data.updateDate,
-        };
+        });
+      } catch (err) {
+        console.error("❌ 질문 로딩 실패:", err);
+      }
+    };
 
-        setQuestion(mapped);
-      } catch (error) {
-        console.error("❌ 질문 불러오기 실패:", error);
+    const checkLiked = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      setIsLoggedIn(true);
+      try {
+        const res = await fetch(`http://localhost:8080/article/like/${questionId}`, {
+          headers: { Authorization: token },
+        });
+        const result = await res.text();
+        setLiked(result === "좋아요 있음");
+      } catch (err) {
+        console.error("좋아요 상태 확인 실패:", err);
       }
     };
 
     fetchQuestion();
+    checkLiked();
   }, [questionId]);
+
+  const handleLikeToggle = async () => {
+    const token = localStorage.getItem("token");
+    if (!token || !isLoggedIn) {
+      alert("로그인이 필요합니다.");
+      return;
+    }
+
+    try {
+      await fetch(`http://localhost:8080/article/likeUp/${questionId}`, {
+        method: "POST",
+        headers: { Authorization: token },
+      });
+
+      setLiked((prev) => !prev);
+      setQuestion((prev) => ({
+        ...prev,
+        likes: liked ? prev.likes - 1 : prev.likes + 1,
+      }));
+    } catch (err) {
+      console.error("좋아요 처리 실패:", err);
+    }
+  };
 
   if (!question) return <div className="text-center py-10">로딩 중...</div>;
 
@@ -54,9 +96,15 @@ const QuestionDetail = () => {
         </p>
         <div className="bg-gray-100 rounded-md p-3 text-sm text-gray-600 flex flex-wrap items-center gap-4">
           <span>작성자: {question.memberId}</span>
-          <span>좋아요: ❤️ {question.likes}</span>
-          <span>{new Date(question.updateDate).toLocaleString()}</span>
+          <span>작성 시간: {new Date(question.updateDate).toLocaleString()}</span>
+          <button
+            onClick={handleLikeToggle}
+            className="ml-auto flex items-center gap-1 text-red-500 font-medium hover:scale-105 transition"
+          >
+            {liked ? "❤️" : "🤍"} {question.likes}
+          </button>
         </div>
+
         <div className="bg-white shadow-md rounded-lg p-5 space-y-4">
           <div className="text-gray-800 whitespace-pre-wrap">{question.content}</div>
           {question.code && (
@@ -65,14 +113,12 @@ const QuestionDetail = () => {
             </pre>
           )}
         </div>
-
-        <QuestionCommentList questionId={questionId} />
+                {/* ✅ 댓글 리스트 리프레시 트리거 전달 */}
+        <QuestionCommentList questionId={questionId} refresh={refreshComments} />
 
         <QuestionCommentForm
           questionId={questionId}
-          onSubmitComment={(comment) => {
-            console.log("댓글 등록됨:", comment);
-          }}
+          onSubmitComment={() => setRefreshComments((prev) => !prev)} // ✅ 새로고침 트리거
         />
       </div>
       <Footer />

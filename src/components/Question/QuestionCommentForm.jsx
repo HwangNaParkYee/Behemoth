@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const QuestionCommentForm = ({ questionId, onSubmitComment }) => {
+const QuestionCommentForm = ({ questionId }) => {
   const token = localStorage.getItem("token");
   const isLoggedIn = !!token;
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ const QuestionCommentForm = ({ questionId, onSubmitComment }) => {
           Authorization: token,
         },
         body: JSON.stringify({
-          articleId: questionId,   // ✅ articleId와 content 전송
+          articleId: questionId,
           content: commentContent,
         }),
       });
@@ -31,11 +31,8 @@ const QuestionCommentForm = ({ questionId, onSubmitComment }) => {
       const result = await response.json();
       console.log("✅ 댓글 등록 성공:", result);
 
-      // 상위에서 상태 갱신을 위한 콜백 호출
-      onSubmitComment(result);
-
-      // 입력창 초기화
-      setCommentContent("");
+      // ✅ 전체 페이지 새로고침
+      window.location.reload();
     } catch (error) {
       console.error("❌ 댓글 등록 중 오류:", error);
       alert("댓글 등록에 실패했습니다.");
