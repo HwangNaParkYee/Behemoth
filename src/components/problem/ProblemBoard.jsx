@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
 const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
   const [problems, setProblems] = useState([]);
@@ -28,7 +29,7 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
   useEffect(() => {
     const fetchProblems = async () => {
       try {
-        const response = await fetch("http://localhost:8080/findByAllProblem");
+        const response = await fetch(`${API_BASE}/findByAllProblem`);
         const data = await response.json();
 
         const formattedProblems = data.map((problem) => ({

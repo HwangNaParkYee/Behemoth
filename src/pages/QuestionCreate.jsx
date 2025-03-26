@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const AskQuestion = () => {
   const navigate = useNavigate();
@@ -21,7 +23,7 @@ const AskQuestion = () => {
     }
 
     // // 사용자 정보 받아오기
-    // fetch("http://localhost:8080/getMemberId", {
+    // fetch("http://${API_BASE}/getMemberId", {
     //   headers: { Authorization: token },
     // })
     //   .then((res) => res.text())
@@ -32,7 +34,7 @@ const AskQuestion = () => {
     //   });
 
     // 자동 문제 번호 추천
-    fetch("http://localhost:8080/getMaxProblemNumber")
+    fetch(`${API_BASE}/getMaxProblemNumber`)
       .then((res) => res.json())
       .then((maxNum) => setProblemNumber(maxNum + 1))
       .catch(() => setProblemNumber(""));
@@ -61,7 +63,7 @@ const AskQuestion = () => {
     };
 
     try {
-      const res = await fetch("http://localhost:8080/article/save", {
+      const res = await fetch(`${API_BASE}/article/save`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

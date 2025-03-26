@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
 const SignUp = () => {
   const [userId, setUserId] = useState("");
@@ -11,7 +12,7 @@ const SignUp = () => {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:8080/signUp", {
+      const response = await fetch('${API_BASE}/signUp', {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

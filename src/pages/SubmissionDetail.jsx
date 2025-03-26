@@ -5,6 +5,7 @@ import Footer from "../components/PublicComponents/Footer";
 import ProblemHeader from "../components/problem/ProblemHeader";  // ✅ 추가
 import SubmissionInfo from "../components/Submission/SubmissionInfo";
 import SubmissionConsole from "../components/Submission/SubmissionConsole";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
 const SubmissionDetail = () => {
   const { submissionId } = useParams(); // URL 파라미터에서 submissionId 가져오기
@@ -17,7 +18,7 @@ const SubmissionDetail = () => {
     const fetchSubmission = async () => {
       try {
         const token = localStorage.getItem("token"); // JWT 토큰 가져오기
-        const response = await fetch(`http://localhost:8080/reviews/detail/${submissionId}`, {
+        const response = await fetch(`${API_BASE}/reviews/detail/${submissionId}`, {
           method: "GET",
           headers: {
             "Authorization": `${token}`, // Authorization 헤더에 Bearer 토큰 포함
@@ -60,7 +61,7 @@ const SubmissionDetail = () => {
     };
 
     // 4. 백엔드로 POST 요청 보내기
-    fetch("http://localhost:8080/runProblem", {
+    fetch("http://${API_BASE}/runProblem", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

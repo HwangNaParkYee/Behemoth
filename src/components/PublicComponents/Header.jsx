@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const Header = () => {
   const [userId, setUserId] = useState(null); // 로그인된 사용자 ID 상태
@@ -14,7 +16,7 @@ const Header = () => {
     if (token) {
       const fetchUserId = async () => {
         try {
-          const response = await fetch("http://localhost:8080/getMemberId", {
+          const response = await fetch(`${API_BASE}/getMemberId`, {
             method: "GET",
             headers: {
               Authorization: `${token}`,

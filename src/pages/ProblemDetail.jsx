@@ -7,6 +7,8 @@ import ProblemInfoTable from "../components/problem/ProblemInfoTable";
 import ProblemDescription from "../components/problem/ProblemDescription";
 import ProblemConsole from "../components/problem/ProblemConsole";
 import ProblemHint from "../components/problem/ProblemHint";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const ProblemDetail = () => {
   const [code, setCode] = useState("// 여기에 코드를 작성하세요.");
@@ -19,7 +21,7 @@ const ProblemDetail = () => {
   useEffect(() => {
     const fetchProblemData = async () => {
       try {
-        const response = await fetch(`http://localhost:8080/findProblem/${id}`);
+        const response = await fetch(`${API_BASE}/findProblem/${id}`);
         const data = await response.json();
         setProblemData(data); // 문제 데이터 상태에 저장
       } catch (error) {

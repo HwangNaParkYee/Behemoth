@@ -3,6 +3,8 @@ import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import QuestionTable from "../components/Question/QuestionTable";
 import QuestionSearchBar from "../components/Question/QuestionSearchBar";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const AllQuestions = () => {
   const [questions, setQuestions] = useState([]);
@@ -11,7 +13,7 @@ const AllQuestions = () => {
   useEffect(() => {
     const fetchQuestions = async () => {
       try {
-        const res = await fetch("http://localhost:8080/article/findByAll");
+        const res = await fetch(`${API_BASE}/article/findByAll`);
         if (!res.ok) throw new Error("질문 목록을 불러오지 못했습니다.");
 
         const data = await res.json();

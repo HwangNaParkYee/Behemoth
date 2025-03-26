@@ -5,6 +5,8 @@ import Footer from "../components/PublicComponents/Footer";
 import ProblemHeader from "../components/problem/ProblemHeader";
 import QuestionTable from "../components/Question/QuestionTable";
 import QuestionSearchBar from "../components/Question/QuestionSearchBar";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const ProblemQuestions = () => {
   const { id } = useParams();
@@ -14,7 +16,7 @@ const ProblemQuestions = () => {
   useEffect(() => {
     const fetchQuestions = async () => {
       try {
-        const res = await fetch(`http://localhost:8080/article/findByProblemId/${id}`);
+        const res = await fetch(`${API_BASE}/article/findByProblemId/${id}`);
         if (!res.ok) throw new Error("데이터 요청 실패");
 
         const data = await res.json();

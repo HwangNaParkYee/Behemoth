@@ -1,4 +1,6 @@
 import { useState } from 'react';
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const ProblemConsole = ({ code, setCode, output, setOutput, problemId }) => {
 
@@ -22,7 +24,7 @@ const ProblemConsole = ({ code, setCode, output, setOutput, problemId }) => {
     };
 
     // 4. 백엔드로 POST 요청 보내기
-    fetch("http://localhost:8080/runProblem", {
+    fetch(`${API_BASE}/runProblem`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -61,7 +63,7 @@ const ProblemConsole = ({ code, setCode, output, setOutput, problemId }) => {
     };
 
     // 4. 백엔드로 제출 요청 보내기
-    fetch("http://localhost:8080/submitProblem", {
+    fetch(`${API_BASE}/submitProblem`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

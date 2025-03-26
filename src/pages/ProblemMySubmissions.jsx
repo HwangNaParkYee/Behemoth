@@ -4,6 +4,8 @@ import SubmissionTable from "../components/Submission/SubmissionTable";
 import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import ProblemHeader from "../components/problem/ProblemHeader";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const ProblemMySubmissions = () => {
   const { id } = useParams(); // 문제 ID
@@ -22,7 +24,7 @@ const ProblemMySubmissions = () => {
       }
 
       try {
-        const response = await fetch(`http://localhost:8080/reviews/problem_member/${id}`, {
+        const response = await fetch(`${API_BASE}/reviews/problem_member/${id}`, {
           headers: {
             Authorization: `${token}`,
           },
