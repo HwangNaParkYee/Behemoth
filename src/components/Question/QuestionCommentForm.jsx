@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const QuestionCommentForm = ({ questionId }) => {
   const token = localStorage.getItem("token");
@@ -14,7 +16,7 @@ const QuestionCommentForm = ({ questionId }) => {
     }
 
     try {
-      const response = await fetch("http://localhost:8080/comments/save", {
+      const response = await fetch(`${API_BASE}/comments/save`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

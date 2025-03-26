@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const QuestionCommentList = ({ questionId }) => {
   const [comments, setComments] = useState([]);
@@ -10,7 +12,7 @@ const QuestionCommentList = ({ questionId }) => {
 
   const fetchComments = async () => {
     try {
-      const res = await fetch(`http://localhost:8080/comments/article/${questionId}`);
+      const res = await fetch(`${API_BASE}/comments/article/${questionId}`);
       if (!res.ok) throw new Error("댓글을 불러오는 데 실패했습니다.");
       const data = await res.json();
 
@@ -19,7 +21,7 @@ const QuestionCommentList = ({ questionId }) => {
           let liked = false;
           try {
             const res = await fetch(
-              `http://localhost:8080/comments_likes/likeCheck/${comment.id}`,
+              `${API_BASE}/comments_likes/likeCheck/${comment.id}`,
               {
                 headers: { Authorization: token },
               }
@@ -52,7 +54,7 @@ const QuestionCommentList = ({ questionId }) => {
     }
 
     try {
-      const res = await fetch(`http://localhost:8080/comments_likes/${commentId}`, {
+      const res = await fetch(`http://${API_BASE}/comments_likes/${commentId}`, {
         method: "POST",
         headers: { Authorization: token },
       });
@@ -82,7 +84,7 @@ const QuestionCommentList = ({ questionId }) => {
 
   const handleEditSave = async (commentId) => {
     try {
-      const res = await fetch(`http://localhost:8080/comments/update/${commentId}`, {
+      const res = await fetch(`http://${API_BASE}/comments/update/${commentId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -104,7 +106,7 @@ const QuestionCommentList = ({ questionId }) => {
     if (!window.confirm("댓글을 삭제하시겠습니까?")) return;
 
     try {
-      await fetch(`http://localhost:8080/comments/delete/${commentId}`, {
+      await fetch(`http://${API_BASE}/comments/delete/${commentId}`, {
         method: "DELETE",
         headers: { Authorization: token },
       });

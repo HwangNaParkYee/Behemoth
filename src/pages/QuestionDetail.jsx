@@ -4,6 +4,8 @@ import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import QuestionCommentList from "../components/Question/QuestionCommentList";
 import QuestionCommentForm from "../components/Question/QuestionCommentForm";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const QuestionDetail = () => {
   const { questionId } = useParams();
@@ -16,7 +18,7 @@ const QuestionDetail = () => {
   useEffect(() => {
     const fetchQuestion = async () => {
       try {
-        const res = await fetch(`http://localhost:8080/article/get/${questionId}`);
+        const res = await fetch(`${API_BASE}/article/get/${questionId}`);
         if (!res.ok) throw new Error("질문 데이터를 불러올 수 없습니다.");
         const data = await res.json();
 
@@ -41,7 +43,7 @@ const QuestionDetail = () => {
 
       setIsLoggedIn(true);
       try {
-        const res = await fetch(`http://localhost:8080/article/like/${questionId}`, {
+        const res = await fetch(`http://${API_BASE}/article/like/${questionId}`, {
           headers: { Authorization: token },
         });
         const result = await res.text();
@@ -63,7 +65,7 @@ const QuestionDetail = () => {
     }
 
     try {
-      await fetch(`http://localhost:8080/article/likeUp/${questionId}`, {
+      await fetch(`http://${API_BASE}/article/likeUp/${questionId}`, {
         method: "POST",
         headers: { Authorization: token },
       });

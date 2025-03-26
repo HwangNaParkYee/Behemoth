@@ -4,6 +4,8 @@ import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import ProblemHeader from "../components/problem/ProblemHeader";
 import SubmissionTable from "../components/Submission/SubmissionTable";
+const API_BASE = import.meta.env.VITE_API_BASE_URL;
+
 
 const ProblemSubmissions = ({ isMySubmission = false }) => {
   const { id } = useParams();
@@ -13,7 +15,7 @@ const ProblemSubmissions = ({ isMySubmission = false }) => {
     const fetchSubmissions = async () => {
       try {
         const token = localStorage.getItem("token"); // JWT 토큰 가져오기
-        const response = await fetch(`http://localhost:8080/reviews/problem/${id}`, {
+        const response = await fetch(`${API_BASE}/reviews/problem/${id}`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
