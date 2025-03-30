@@ -13,8 +13,7 @@ import SubmissionDetail from "./pages/SubmissionDetail";
 import QuestionDetail from "./pages/QuestionDetail";
 import AllQuestions from './pages/AllQuestions';
 import QuestionCreate from "./pages/QuestionCreate";
-
-
+import MyPage from "./pages/MyPage";
 
 
 function App() {
@@ -37,7 +36,7 @@ function App() {
           <Route path="/questions/:questionId" element={<QuestionDetail />} /> {/* 질문 게시판 상세 페이지지 */}
           <Route path="/questions" element={<AllQuestions />} />  {/* 모든 질문 게시판 조회 */}
           <Route path="/questions/new" element={<QuestionCreate />} />  {/* 질문 게시판 작성 */}
-
+          <Route path="/mypage" element={<MyPage />} />
 
         </Routes>
       </div>
