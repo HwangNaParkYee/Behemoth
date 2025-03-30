@@ -8,11 +8,22 @@ const SignUp = () => {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const navigate = useNavigate();
 
+  const validateUserId = (id) => {
+    const hasFourLetters = /[A-Za-z]{4,}/.test(id);
+    const hasTwoDigits = /\d.*\d/.test(id);
+    return hasFourLetters && hasTwoDigits;
+  };
+
   const handleSignUp = async (e) => {
     e.preventDefault();
 
+    if (!validateUserId(userId)) {
+      alert("아이디는 문자 4개 이상 + 숫자 2개 이상이 포함되어야 합니다.");
+      return;
+    }
+
     try {
-      const response = await fetch('${API_BASE}/signUp', {
+      const response = await fetch(`${API_BASE}/signUp`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -22,15 +33,12 @@ const SignUp = () => {
 
       const result = await response.text();
       if (response.ok) {
-        console.log("회원가입 성공:", result);
         alert("회원가입 성공! 로그인 페이지로 이동합니다.");
         navigate("/login");
       } else {
-        console.error("회원가입 실패:", result);
         alert("회원가입 실패. 다시 시도해 주세요.");
       }
     } catch (error) {
-      console.error("회원가입 요청 오류:", error);
       alert("서버 연결에 문제가 발생했습니다.");
     }
   };
@@ -42,18 +50,18 @@ const SignUp = () => {
           Create an account
         </h2>
         <p className="text-center text-gray-500 mb-6">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit.
         </p>
 
         <form onSubmit={handleSignUp} className="space-y-4">
           <div>
-            <label className="block text-gray-600 text-sm mb-1">UserID</label>
+            <label className="block text-gray-600 text-sm mb-1">User ID</label>
             <input
-              type="email"
+              type="text"
               value={userId}
               onChange={(e) => setUserId(e.target.value)}
               className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
+              placeholder="예: abcd12"
             />
           </div>
 

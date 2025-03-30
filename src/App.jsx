@@ -13,7 +13,8 @@ import SubmissionDetail from "./pages/SubmissionDetail";
 import QuestionDetail from "./pages/QuestionDetail";
 import AllQuestions from './pages/AllQuestions';
 import QuestionCreate from "./pages/QuestionCreate";
-import MyPage from "./pages/MyPage";
+import MyPage from "./pages/MyPage"; // 꼭 import 해주세요!
+
 
 
 function App() {

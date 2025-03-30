@@ -12,7 +12,6 @@ const AskQuestion = () => {
   const [content, setContent] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const [userId, setUserId] = useState(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -21,17 +20,6 @@ const AskQuestion = () => {
       navigate("/login");
       return;
     }
-
-    // // 사용자 정보 받아오기
-    // fetch("http://${API_BASE}/getMemberId", {
-    //   headers: { Authorization: token },
-    // })
-    //   .then((res) => res.text())
-    //   .then((id) => setUserId(id))
-    //   .catch(() => {
-    //     alert("사용자 정보를 불러오지 못했습니다.");
-    //     navigate("/");
-    //   });
 
     // 자동 문제 번호 추천
     fetch(`${API_BASE}/getMaxProblemNumber`)

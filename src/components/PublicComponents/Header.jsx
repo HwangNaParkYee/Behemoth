@@ -9,8 +9,9 @@ const Header = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-
+  
   useEffect(() => {
+    // 토큰으로 사용자 정보 가져오기
     const token = localStorage.getItem("token");
     if (token) {
       const fetchUserId = async () => {
@@ -18,7 +19,6 @@ const Header = () => {
           const response = await fetch(`${API_BASE}/getMemberId`, {
             headers: { Authorization: `${token}` },
           });
-
           if (response.ok) {
             const memberId = await response.text();
             setUserId(memberId);
@@ -33,11 +33,16 @@ const Header = () => {
     } else {
       setUserId(null);
     }
+  
+    // ✅ 페이지 경로가 바뀔 때 드롭다운 닫기
+    setDropdownOpen(false);
   }, [location]);
+  
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     setUserId(null);
+    setDropdownOpen(false); // ✅ 로그아웃 시 드롭다운 닫기
     navigate("/");
   };
 
@@ -61,6 +66,7 @@ const Header = () => {
                   <div className="absolute right-0 mt-2 w-36 bg-white border border-gray-300 rounded-md shadow-lg">
                     <Link
                       to="/mypage"
+                      onClick={() => setDropdownOpen(false)} // ✅ 마이페이지 클릭 시 드롭다운 닫기
                       className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                     >
                       마이페이지

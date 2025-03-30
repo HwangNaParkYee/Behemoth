@@ -54,7 +54,7 @@ const QuestionCommentList = ({ questionId }) => {
     }
 
     try {
-      const res = await fetch(`http://${API_BASE}/comments_likes/${commentId}`, {
+      const res = await fetch(`${API_BASE}/comments_likes/${commentId}`, {
         method: "POST",
         headers: { Authorization: token },
       });
@@ -84,7 +84,7 @@ const QuestionCommentList = ({ questionId }) => {
 
   const handleEditSave = async (commentId) => {
     try {
-      const res = await fetch(`http://${API_BASE}/comments/update/${commentId}`, {
+      const res = await fetch(`${API_BASE}/comments/update/${commentId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -106,7 +106,7 @@ const QuestionCommentList = ({ questionId }) => {
     if (!window.confirm("댓글을 삭제하시겠습니까?")) return;
 
     try {
-      await fetch(`http://${API_BASE}/comments/delete/${commentId}`, {
+      await fetch(`${API_BASE}/comments/delete/${commentId}`, {
         method: "DELETE",
         headers: { Authorization: token },
       });

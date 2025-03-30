@@ -61,7 +61,7 @@ const SubmissionDetail = () => {
     };
 
     // 4. 백엔드로 POST 요청 보내기
-    fetch("http://${API_BASE}/runProblem", {
+    fetch(`${API_BASE}/runProblem`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

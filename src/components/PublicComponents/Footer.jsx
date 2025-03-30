@@ -11,7 +11,6 @@ const Footer = () => {
               Lorem Ipsum is simply dummy text of the printing and typesetting industry.
             </p>
             <div className="mt-4">
-              <img src="https://via.placeholder.com/100" alt="Google 100" />
             </div>
           </div>
 
