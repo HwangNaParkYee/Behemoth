@@ -43,7 +43,7 @@ const QuestionDetail = () => {
 
       setIsLoggedIn(true);
       try {
-        const res = await fetch(`http://${API_BASE}/article/like/${questionId}`, {
+        const res = await fetch(`${API_BASE}/article/likeCheck/${questionId}`, {
           headers: { Authorization: token },
         });
         const result = await res.text();
@@ -65,7 +65,7 @@ const QuestionDetail = () => {
     }
 
     try {
-      await fetch(`http://${API_BASE}/article/likeUp/${questionId}`, {
+      await fetch(`${API_BASE}/article/likeUp/${questionId}`, {
         method: "POST",
         headers: { Authorization: token },
       });

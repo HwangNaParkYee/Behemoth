@@ -14,12 +14,10 @@ const ProblemSubmissions = ({ isMySubmission = false }) => {
   useEffect(() => {
     const fetchSubmissions = async () => {
       try {
-        const token = localStorage.getItem("token"); // JWT 토큰 가져오기
         const response = await fetch(`${API_BASE}/reviews/problem/${id}`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `${token}`, // 헤더에 토큰 추가
           },
         });
         
