@@ -73,7 +73,7 @@ const ProblemDetail = () => {
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         <ProblemHeader id={id} />
         <ProblemInfoTable problem={problemData} />
-        <ProblemDescription description={problemData.question} />
+        <ProblemDescription question={problemData.question} />
         <ProblemConsole
           code={code}
           setCode={setCode}
