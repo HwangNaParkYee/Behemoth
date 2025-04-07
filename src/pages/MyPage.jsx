@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import CalendarHeatmap from "react-calendar-heatmap";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import "../styles/heatmap-custom.css";
@@ -16,6 +16,12 @@ const MyPage = () => {
   const [username, setUsername] = useState("사용자"); // ✅ 사용자 ID 상태
 
   const token = localStorage.getItem("token");
+
+  // 토큰이 없으면 즉시 메인 페이지로 리다이렉트
+  if (!token) {
+    alert("로그인 후 이용 가능합니다.");
+    return <Navigate to="/" replace />;
+  }
 
   useEffect(() => {
     const fetchData = async () => {
@@ -35,8 +41,8 @@ const MyPage = () => {
         const heatmapRaw = await heatmapRes.json();
 
         setStatistics(statData);
-        setSolvedProblems(Array.isArray(solvedData) ? solvedData.map(p => p.problemNumber) : []);
-        setWrongProblems(Array.isArray(wrongData) ? wrongData.map(p => p.problemNumber) : []);
+        setSolvedProblems(Array.isArray(solvedData) ? solvedData : []);
+        setWrongProblems(Array.isArray(wrongData) ? wrongData : []);
 
         const thisYearData = heatmapRaw.filter((item) =>
           item.date.startsWith(`${year}-`)
@@ -134,13 +140,13 @@ const MyPage = () => {
           <h3 className="text-lg font-bold text-gray-800 mb-2">푼 문제 목록</h3>
           <p className="text-sm text-gray-700">
             {solvedProblems.length === 0 ? "아직 푼 문제가 없습니다." : (
-              solvedProblems.map((num) => (
+              solvedProblems.map((problem) => (
                 <Link
-                  key={`solved-${num}`}
-                  to={`/problem/${num}`}
+                  key={`solved-${problem.problemId}`}
+                  to={`/problem/${problem.problemId}`}
                   className="inline-block text-blue-600 font-medium mr-2 hover:underline"
                 >
-                  {num}
+                  {problem.problemNumber}
                 </Link>
               ))
             )}
@@ -152,13 +158,13 @@ const MyPage = () => {
           <h3 className="text-lg font-bold text-gray-800 mb-2 text-red-600">틀린 문제 목록</h3>
           <p className="text-sm text-gray-700">
             {wrongProblems.length === 0 ? "틀린 문제 없음!" : (
-              wrongProblems.map((num) => (
+              wrongProblems.map((problem) => (
                 <Link
-                  key={`wrong-${num}`}
-                  to={`/problem/${num}`}
+                  key={`wrong-${problem.problemId}`}
+                  to={`/problem/${problem.problemId}`}
                   className="inline-block text-red-500 font-medium mr-2 hover:underline"
                 >
-                  {num}
+                  {problem.problemNumber}
                 </Link>
               ))
             )}
