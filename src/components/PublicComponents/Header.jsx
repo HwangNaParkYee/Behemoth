@@ -7,6 +7,7 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL;
 const Header = () => {
   const [userId, setUserId] = useState(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
   
@@ -27,11 +28,14 @@ const Header = () => {
           }
         } catch {
           setUserId(null);
+        } finally {
+          setIsLoading(false);
         }
       };
       fetchUserId();
     } else {
       setUserId(null);
+      setIsLoading(false);
     }
   
     // ✅ 페이지 경로가 바뀔 때 드롭다운 닫기
@@ -57,7 +61,9 @@ const Header = () => {
             <li><Link to="/about" className="hover:text-blue-600">소개</Link></li>
             <li><Link to="/problems" className="hover:text-blue-600">문제 게시판</Link></li>
             <li><Link to="/questions" className="hover:text-blue-600">질문 게시판</Link></li>
-            {userId ? (
+            {isLoading ? (
+              <li className="text-gray-400">로딩 중...</li>
+            ) : userId ? (
               <li className="relative">
                 <button onClick={() => setDropdownOpen(!dropdownOpen)} className="text-gray-800">
                   <span className="text-green-600">안녕하세요, {userId}님</span> ▼
