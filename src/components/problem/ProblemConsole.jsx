@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
 
 const ProblemConsole = ({ code, setCode, output, setOutput, problemId }) => {
+  const navigate = useNavigate(); // ✅ 네비게이션 훅 사용
 
   const handleRunCode = () => {
     setOutput("⚙️ 실행 중... (여기에 실행 결과 표시)");
@@ -75,6 +77,11 @@ const ProblemConsole = ({ code, setCode, output, setOutput, problemId }) => {
       .then(data => {
         // 5. 응답 받은 결과 처리
         setOutput(data);  // 제출 결과를 출력
+
+
+        // 제출 후 페이지 이동
+        navigate(`/problem/${problemId}/my-submissions`);
+
       })
       .catch(error => {
         console.error("제출 중 오류 발생:", error);
