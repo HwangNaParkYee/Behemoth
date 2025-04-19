@@ -100,7 +100,7 @@ const SubmissionDetail = () => {
 
       <div className="max-w-5xl mx-auto p-6 space-y-6">
         {/* ✅ 기존 ProblemHeader 활용 (문제로 이동 포함) */}
-        <ProblemHeader id={submission.problemNumber} />
+        <ProblemHeader id={submission.problemId} />
 
         {/* 제출 정보 */}
         <SubmissionInfo submission={submission} submissionId={submissionId} />

@@ -21,7 +21,8 @@ const AllQuestions = () => {
         // 백엔드 응답을 프론트 형식에 맞게 매핑
         const mapped = data.map((q) => ({
           id: q.id,
-          problemNumber: q.problemId,
+          problemNumber: q.problemNumber,
+          problemId: q.problemId,
           title: q.title,
           content: "", // content는 상세 요청에서 받으므로 여기선 생략
           code: "",    // code도 생략

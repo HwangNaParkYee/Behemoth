@@ -6,10 +6,11 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {/* 왼쪽: 소개 */}
           <div>
-            <h2 className="text-lg font-semibold">회사 소개</h2>
+            <h2 className="text-lg font-semibold">About Us</h2>
             <p className="mt-2 text-sm text-gray-600">
-              Lorem Ipsum is simply dummy text of the printing and typesetting industry.
+              We provide an interactive platform for mastering real Linux CLI skills.
             </p>
+
             <div className="mt-4">
             </div>
           </div>
@@ -31,31 +32,15 @@ const Footer = () => {
           <div>
             <h2 className="text-lg font-semibold">Contact us</h2>
             <p className="mt-2 text-sm text-gray-600">
-              Lorem Ipsum is simply dummy text of the printing and typesetting industry.
+              Email: ttotto0421@gmail.com <br/>
+              GitHub: <a href="https://github.com/ttotto0421" className="hover:text-blue-600">https://github.com/ttotto0421</a>
             </p>
-            <p className="mt-2 text-sm text-gray-600">+923138561921</p>
+            <p className="mt-2 text-sm text-gray-600">+ 010-8781-6602</p>
           </div>
         </div>
 
-        {/* 하단: 소셜 미디어 아이콘 */}
-        <div className="flex justify-center space-x-4 mt-6">
-          <a href="#" className="text-gray-600 hover:text-blue-600">
-            <i className="fab fa-facebook-f"></i>
-          </a>
-          <a href="#" className="text-gray-600 hover:text-blue-600">
-            <i className="fab fa-twitter"></i>
-          </a>
-          <a href="#" className="text-gray-600 hover:text-blue-600">
-            <i className="fab fa-instagram"></i>
-          </a>
-          <a href="#" className="text-gray-600 hover:text-blue-600">
-            <i className="fab fa-linkedin-in"></i>
-          </a>
-        </div>
-
-        {/* 저작권 정보 */}
         <div className="text-center text-sm text-gray-500 mt-6">
-          © 2023 Copyright by IK Developers. All rights reserved.
+          © 2025 passione Graduation work
         </div>
       </div>
     </footer>

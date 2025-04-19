@@ -12,6 +12,12 @@ const AskQuestion = () => {
   const [content, setContent] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [problemList, setProblemList] = useState([]);  // 배열로 초기화
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [filteredList, setFilteredList] = useState([]);
+
+
+
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -21,12 +27,36 @@ const AskQuestion = () => {
       return;
     }
 
-    // 자동 문제 번호 추천
-    fetch(`${API_BASE}/getMaxProblemNumber`)
-      .then((res) => res.json())
-      .then((maxNum) => setProblemNumber(maxNum + 1))
-      .catch(() => setProblemNumber(""));
+
+  // 문제 번호 전체 리스트 가져오기
+  fetch(`${API_BASE}/all-numbers`)
+    .then((res) => res.json())
+    .then((data) => {
+      setProblemList(data);
+      setFilteredList(data); // 초기 상태
+    })
+    .catch(() => {
+      setProblemList([]);
+      setFilteredList([]);
+    });
   }, [navigate]);
+
+
+  const handleSearch = (value) => {
+    setProblemNumber(value);
+    const filtered = problemList.filter((num) =>
+      num.toString().includes(value)
+    );
+    setFilteredList(filtered);
+    setShowDropdown(true);
+  };
+
+  // 선택 시 입력창에 반영
+  const handleSelect = (num) => {
+    setProblemNumber(num);
+    setShowDropdown(false);
+  };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -91,16 +121,33 @@ const AskQuestion = () => {
             />
           </div>
 
-          {/* 문제 번호 */}
-          <div>
+          {/* 문제 번호 드롭다운 */}
+          <div className="relative">
             <label className="block text-sm font-medium mb-1">문제 번호</label>
             <input
-              type="number"
+              type="text"
               value={problemNumber}
-              onChange={(e) => setProblemNumber(e.target.value)}
+              onChange={(e) => handleSearch(e.target.value)}
+              onFocus={() => setShowDropdown(true)}
+              onBlur={() => setTimeout(() => setShowDropdown(false), 200)} // blur 이벤트로 닫기
+              placeholder="문제 번호 입력 또는 선택"
               className="w-full border border-gray-300 rounded-md px-3 py-2"
               required
             />
+
+            {showDropdown && filteredList.length > 0 && (
+              <ul className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-md max-h-48 overflow-y-auto shadow-md">
+                {filteredList.map((num) => (
+                  <li
+                    key={num}
+                    className="px-4 py-2 hover:bg-blue-100 cursor-pointer text-sm"
+                    onClick={() => handleSelect(num)}
+                  >
+                    {num}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {/* 내용 */}

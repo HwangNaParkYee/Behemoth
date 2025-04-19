@@ -28,7 +28,7 @@ const QuestionTable = ({ questions = [] }) => {
 
                 <td
                   className="px-4 py-2 border border-gray-300 text-blue-600 underline cursor-pointer"
-                  onClick={() => navigate(`/problem/${question.problemNumber}`)}
+                  onClick={() => navigate(`/problem/${question.problemId}`)}
                 >
                   {question.problemNumber}
                 </td>
