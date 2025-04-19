@@ -1,9 +1,9 @@
 const ProblemList = () => {
     const problems = [
-      { title: "새로운 글", items: ["@user1 문제 관련 질문", "@user2 코드 질문", "@user3 새로운 문제 추가"] },
-      { title: "추가된 한국어 문제", items: ["33609번 열린 공간", "33610번 알바생", "33611번 꽃병 제작"] },
-      { title: "추가된 영어 문제", items: ["33607번 Amusement Park Rides", "33608번 Wine Tasting", "33609번 Pinball"] },
-      { title: "문제 순위", items: ["2557번 Hello World", "1000번 A+B", "1001번 A-B"] },
+      { title: "새로운 글", items: ["@user1 문제 관련 질문", "@user2 코드 질문",] },
+      { title: "추가된 문제", items: ["1003번 파일 이동 및 수정", "2013번 디렉토리 생성", "2022번 비밀번호 찾기"] },
+      { title: "어려운 문제", items: ["3367번 성적을 찾아내기", "3518번 Data.txt", "2009번 Pinball"] },
+      { title: "주간 문제", items: ["2557번 Hello World", "1000번 A+B", "1001번 A-B"] },
     ];
   
     return (

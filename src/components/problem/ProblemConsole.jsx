@@ -79,9 +79,10 @@ const ProblemConsole = ({ code, setCode, output, setOutput, problemId }) => {
         setOutput(data);  // 제출 결과를 출력
 
 
-        // 제출 후 페이지 이동
-        navigate(`/problem/${problemId}/my-submissions`);
-
+        if (data === "Success") {
+          navigate(`/problem/${problemId}/my-submissions`);
+        }
+        
       })
       .catch(error => {
         console.error("제출 중 오류 발생:", error);

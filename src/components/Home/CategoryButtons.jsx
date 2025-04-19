@@ -21,4 +21,3 @@ const CategoryButtons = () => {
   };
   
   export default CategoryButtons;
-  
