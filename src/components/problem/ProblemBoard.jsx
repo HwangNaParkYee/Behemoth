@@ -8,17 +8,17 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
   const navigate = useNavigate();
 
   // 난이도 색상 설정
-  const getDifficultyColor = (level) => {
-    switch (level) {
-      case "Lv.1":
+  const getDifficultyColor = (lv) => {
+    switch (lv) {
+      case 1:
         return "bg-green-200 text-green-900";
-      case "Lv.2":
+      case 2:
         return "bg-lime-200 text-lime-900";
-      case "Lv.3":
+      case 3:
         return "bg-yellow-200 text-yellow-900";
-      case "Lv.4":
+      case 4:
         return "bg-orange-200 text-orange-900";
-      case "Lv.5":
+      case 5:
         return "bg-red-200 text-red-900";
       default:
         return "bg-gray-200 text-gray-900";
@@ -29,14 +29,13 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
   useEffect(() => {
     const fetchProblems = async () => {
       try {
-        const response = await fetch(`${API_BASE}/findByAllProblem`);
+        const response = await fetch(`${API_BASE}/public/findByAllProblem`);
         const data = await response.json();
 
         const formattedProblems = data.map((problem) => ({
           ...problem,
-          successRate: problem.correct, // correct 값을 successRate로 사용
+          successRate: problem.correct, // correct 값을 successRate로 사용          
         }));
-
         setProblems(formattedProblems);
       } catch (error) {
         console.error("문제 데이터를 가져오는 데 실패했습니다.", error);
@@ -47,7 +46,7 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
 
     fetchProblems();
   }, []);
-
+  
   // 🔍 **필터링 및 정렬 적용**
   let filteredProblems = [...problems];
 
@@ -58,7 +57,7 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
   }
 
   if (difficulty !== "전체") {
-    filteredProblems = filteredProblems.filter((p) => p.level === difficulty);
+    filteredProblems = filteredProblems.filter((p) => p.lv === difficulty);
   }
 
   if (sortBy === "solved") {
@@ -105,8 +104,8 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
                   {problem.title}
                 </td>
                 <td className="px-4 py-2 border border-gray-300">
-                  <span className={`px-2 py-1 rounded-full text-xs ${getDifficultyColor(problem.level)}`}>
-                    {problem.level}
+                  <span className={`px-2 py-1 rounded-full text-xs ${getDifficultyColor(problem.lv)}`}>
+                    {problem.lv}
                   </span>
                 </td>
                 <td className="px-4 py-2 border border-gray-300 text-right font-semibold text-gray-700 w-24">
