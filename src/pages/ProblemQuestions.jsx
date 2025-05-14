@@ -24,7 +24,7 @@ const ProblemQuestions = () => {
         // commentNumbers → commentCount 로 이름 맞춰줌
         const formatted = data.map((q) => ({
           ...q,
-          problemNumber: q.problemId, // 기존 컴포넌트에서 problemNumber를 기대
+          problemNumber: q.problemNumber, // 기존 컴포넌트에서 problemNumber를 기대
           commentCount: q.commentNumbers,
         }));
 

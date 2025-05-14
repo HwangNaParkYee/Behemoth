@@ -7,8 +7,31 @@ const QuestionCommentList = ({ questionId }) => {
   const [error, setError] = useState("");
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editContent, setEditContent] = useState("");
+  const [myMemberId, setMyMemberId] = useState(null);
 
   const token = localStorage.getItem("token");
+
+
+
+
+  useEffect(() => {
+    const fetchMyMemberId = async () => {
+      if (!token) return;
+      try {
+        const res = await fetch(`${API_BASE}/getMemberId`, {
+          headers: { Authorization: token },
+        });
+        const id = await res.text();
+        setMyMemberId(id);
+      } catch (err) {
+        console.error("사용자 ID 가져오기 실패:", err);
+      }
+    };
+  
+    fetchMyMemberId();
+    fetchComments();
+  }, [questionId]);
+  
 
   const fetchComments = async () => {
     try {
@@ -173,7 +196,8 @@ const QuestionCommentList = ({ questionId }) => {
                       {comment.liked ? "❤️" : "🤍"}
                     </button>
                     <span>{comment.likeCount}</span>
-                    {token && (
+                      {/* ✅ 본인 댓글일 경우만 수정/삭제 버튼 노출 */}
+                      {myMemberId && myMemberId === comment.memberId?.toString() && (
                       <>
                         <button
                           className="text-blue-600 text-sm hover:underline ml-4"
