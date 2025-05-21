@@ -4,7 +4,7 @@ import SubmissionTable from "../components/Submission/SubmissionTable";
 import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import ProblemHeader from "../components/problem/ProblemHeader";
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
+import { apiGet } from "../utils/api"; // API 유틸리티 사용
 
 
 const ProblemMySubmissions = () => {
@@ -16,23 +16,30 @@ const ProblemMySubmissions = () => {
 
   useEffect(() => {
     const fetchSubmissions = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        alert("로그인이 필요합니다.");
-        navigate("/login");
-        return;
-      }
-
       try {
-        const response = await fetch(`${API_BASE}/reviews/problem_member/${id}`, {
-          headers: {
-            Authorization: `${token}`,
-          },
-        });
+        // 먼저 인증 상태 확인
+        const authCheck = await apiGet('/me');
+        if (!authCheck.ok) {
+          alert("로그인이 필요합니다.");
+          navigate("/login");
+          return;
+        }
+        
+        // API 유틸리티를 사용한 제출 데이터 요청
+        const response = await apiGet(`/reviews/problem_member/${id}`);
 
-        if (!response.ok) throw new Error("서버에서 제출 데이터를 가져오는 데 실패했습니다.");
+        if (!response.ok) {
+          if (response.status === 401) {
+            alert("로그인이 필요합니다.");
+            navigate("/login");
+            return;
+          }
+          throw new Error("서버에서 제출 데이터를 가져오는 데 실패했습니다.");
+        }
+        
         const data = await response.json();
 
+        // 날짜순으로 정렬
         const sorted = data.sort((a, b) => new Date(b.createDate) - new Date(a.createDate));
         setSubmissions(sorted);
       } catch (err) {

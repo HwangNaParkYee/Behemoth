@@ -1,13 +1,30 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
 
 const QuestionCommentForm = ({ questionId }) => {
-  const token = localStorage.getItem("token");
-  const isLoggedIn = !!token;
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const navigate = useNavigate();
   const [commentContent, setCommentContent] = useState("");
+  
+  // 로그인 상태 확인
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/me`, {
+          method: "GET",
+          credentials: "include",
+        });
+        setIsLoggedIn(response.ok);
+      } catch (error) {
+        console.error("인증 확인 에러:", error);
+        setIsLoggedIn(false);
+      }
+    };
+    
+    checkAuth();
+  }, []);
 
   const handleSubmit = async () => {
     if (!commentContent.trim()) {
@@ -16,19 +33,38 @@ const QuestionCommentForm = ({ questionId }) => {
     }
 
     try {
+      // 먼저 인증 상태 확인
+      const authCheck = await fetch(`${API_BASE}/me`, {
+        method: "GET",
+        credentials: "include",
+      });
+      
+      if (!authCheck.ok) {
+        alert("로그인 세션이 만료되었습니다. 다시 로그인해주세요.");
+        navigate("/login");
+        return;
+      }
+      
       const response = await fetch(`${API_BASE}/comments/save`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: token,
         },
+        credentials: "include", // HTTP-only 쿠키를 포함하여 요청
         body: JSON.stringify({
           articleId: questionId,
           content: commentContent,
         }),
       });
 
-      if (!response.ok) throw new Error("댓글 등록 실패");
+      if (!response.ok) {
+        if (response.status === 401) {
+          alert("로그인이 필요합니다.");
+          navigate("/login");
+          return;
+        }
+        throw new Error("댓글 등록 실패");
+      }
 
       const result = await response.json();
       console.log("✅ 댓글 등록 성공:", result);

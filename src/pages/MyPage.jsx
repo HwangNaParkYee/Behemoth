@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import CalendarHeatmap from "react-calendar-heatmap";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import "../styles/heatmap-custom.css";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
+import { apiGet } from "../utils/api";  // API 유틸리티 추가
 
 const MyPage = () => {
   const [statistics, setStatistics] = useState(null);
@@ -14,27 +13,49 @@ const MyPage = () => {
   const [heatmapData, setHeatmapData] = useState([]);
   const [year, setYear] = useState(new Date().getFullYear());
   const [username, setUsername] = useState("사용자"); // ✅ 사용자 ID 상태
-
-  const token = localStorage.getItem("token");
-
-  // 토큰이 없으면 즉시 메인 페이지로 리다이렉트
-  if (!token) {
-    alert("로그인 후 이용 가능합니다.");
-    return <Navigate to="/" replace />;
-  }
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchData = async () => {
+    const checkAuth = async () => {
       try {
-        const headers = { Authorization: `${token}` };
+        // 인증 상태 확인
+        const authRes = await apiGet('/me');
+        if (!authRes.ok) {
+          setIsAuthenticated(false);
+          alert("로그인 후 이용 가능합니다.");
+          navigate("/login");
+          return;
+        }
 
-        const [statRes, solvedRes, wrongRes, heatmapRes] = await Promise.all([
-          fetch(`${API_BASE}/reviews/my-page/statistics`, { headers }),
-          fetch(`${API_BASE}/reviews/my-page/solved-problems`, { headers }),
-          fetch(`${API_BASE}/reviews/my-page/wrong-problems`, { headers }),
-          fetch(`${API_BASE}/reviews/my-page/activity-history`, { headers }),
-        ]);
+        // 사용자 정보 가져오기
+        if (authRes.ok) {
+          const userData = await authRes.json();
+          setUsername(userData.username);
+        }
 
+        // 마이페이지 데이터 가져오기
+        await fetchData();
+      } catch (error) {
+        console.error("인증 확인 실패:", error);
+        setIsAuthenticated(false);
+      }
+    };
+
+    checkAuth();
+  }, [navigate, year]);
+
+  // 마이페이지 데이터 가져오기
+  const fetchData = async () => {
+    try {
+      const [statRes, solvedRes, wrongRes, heatmapRes] = await Promise.all([
+        apiGet('/reviews/my-page/statistics'),
+        apiGet('/reviews/my-page/solved-problems'),
+        apiGet('/reviews/my-page/wrong-problems'),
+        apiGet('/reviews/my-page/activity-history'),
+      ]);
+
+      if (statRes.ok && solvedRes.ok && wrongRes.ok && heatmapRes.ok) {
         const statData = await statRes.json();
         const solvedData = await solvedRes.json();
         const wrongData = await wrongRes.json();
@@ -48,29 +69,20 @@ const MyPage = () => {
           item.date.startsWith(`${year}-`)
         );
         setHeatmapData(thisYearData);
-      } catch (error) {
-        console.error("데이터 불러오기 실패:", error);
+      } else {
+        console.error("일부 데이터 불러오기 실패");
       }
-    };
+    } catch (error) {
+      console.error("데이터 불러오기 실패:", error);
+    }
+  };
 
-    const fetchUsername = async () => {
-      try {
-        const res = await fetch(`${API_BASE}/getMemberId`, {
-          headers: { Authorization: `${token}` },
-        });
-        if (res.ok) {
-          const id = await res.text();
-          setUsername(id);
-        }
-      } catch (err) {
-        console.error("사용자 ID 불러오기 실패:", err);
-      }
-    };
-
-    fetchData();
-    fetchUsername();
-  }, [token, year]);
-
+  // 인증 확인
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  // 데이터 로딩 중
   if (!statistics) return <div className="text-center mt-10">로딩 중...</div>;
 
   return (
