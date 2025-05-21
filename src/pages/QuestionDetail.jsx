@@ -1,14 +1,15 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import BannerSection from "../components/PublicComponents/BannerSection";
 import Footer from "../components/PublicComponents/Footer";
 import QuestionCommentList from "../components/Question/QuestionCommentList";
 import QuestionCommentForm from "../components/Question/QuestionCommentForm";
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
+import { apiGet, apiPost } from "../utils/api"; // API 유틸리티 추가
 
 
 const QuestionDetail = () => {
   const { questionId } = useParams();
+  const navigate = useNavigate();
   const [question, setQuestion] = useState(null);
   const [liked, setLiked] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -16,9 +17,10 @@ const QuestionDetail = () => {
 
 
   useEffect(() => {
-    const fetchQuestion = async () => {
+    const fetchData = async () => {
       try {
-        const res = await fetch(`${API_BASE}/article/get/${questionId}`);
+        // 질문 데이터 가져오기
+        const res = await apiGet(`/article/get/${questionId}`);
         if (!res.ok) throw new Error("질문 데이터를 불러올 수 없습니다.");
         const data = await res.json();
 
@@ -32,49 +34,55 @@ const QuestionDetail = () => {
           likes: data.likes,
           updateDate: data.updateDate,
         });
+        
+        // 인증 및 좋아요 상태 확인
+        const authCheck = await apiGet('/me');
+        
+        if (authCheck.ok) {
+          setIsLoggedIn(true);
+          
+          // 좋아요 상태 확인
+          const likeRes = await apiGet(`/article/likeCheck/${questionId}`);
+          if (likeRes.ok) {
+            const result = await likeRes.text();
+            setLiked(result === "좋아요 있음");
+          }
+        } else {
+          setIsLoggedIn(false);
+        }
       } catch (err) {
-        console.error("❌ 질문 로딩 실패:", err);
+        console.error("❌ 데이터 로딩 실패:", err);
       }
     };
 
-    const checkLiked = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
-      setIsLoggedIn(true);
-      try {
-        const res = await fetch(`${API_BASE}/article/likeCheck/${questionId}`, {
-          headers: { Authorization: token },
-        });
-        const result = await res.text();
-        setLiked(result === "좋아요 있음");
-      } catch (err) {
-        console.error("좋아요 상태 확인 실패:", err);
-      }
-    };
-
-    fetchQuestion();
-    checkLiked();
+    fetchData();
   }, [questionId]);
 
   const handleLikeToggle = async () => {
-    const token = localStorage.getItem("token");
-    if (!token || !isLoggedIn) {
+    if (!isLoggedIn) {
       alert("로그인이 필요합니다.");
+      navigate("/login");
       return;
     }
 
     try {
-      await fetch(`${API_BASE}/article/likeUp/${questionId}`, {
-        method: "POST",
-        headers: { Authorization: token },
-      });
-
-      setLiked((prev) => !prev);
-      setQuestion((prev) => ({
-        ...prev,
-        likes: liked ? prev.likes - 1 : prev.likes + 1,
-      }));
+      // API 유틸리티를 사용한 요청
+      const response = await apiPost(`/article/likeUp/${questionId}`);
+      
+      if (response.ok) {
+        // 좋아요 상태 토글 및 카운트 업데이트
+        setLiked((prev) => !prev);
+        setQuestion((prev) => ({
+          ...prev,
+          likes: liked ? prev.likes - 1 : prev.likes + 1,
+        }));
+      } else if (response.status === 401) {
+        // 인증 오류 처리
+        alert("로그인이 필요합니다.");
+        navigate("/login");
+      } else {
+        throw new Error("좋아요 처리 실패");
+      }
     } catch (err) {
       console.error("좋아요 처리 실패:", err);
     }

@@ -22,16 +22,29 @@ const ProblemDetail = () => {
   useEffect(() => {
     const fetchProblemData = async () => {
       try {
-        const response = await fetch(`${API_BASE}/findProblem/${id}`);
+        const response = await fetch(`${API_BASE}/findProblem/${id}`, {
+          method: "GET",
+          credentials: "include", // 쿠키를 포함하여 요청
+          headers: {
+            "Cache-Control": "no-cache" // 캐시 방지
+          }
+        });
+        
+        console.log("문제 데이터 요청 응답 상태:", response.status);
+        
         if (!response.ok) {
           // ❗ 존재하지 않는 문제일 경우 처리
           if (response.status === 404) {
             setError("존재하지 않는 문제입니다.");
             return;
+          } else if (response.status === 401) {
+            setError("인증이 필요합니다. 로그인 후 다시 시도해주세요.");
+            return;
           }
           throw new Error("서버 오류 발생");
         }
         const data = await response.json();
+        console.log("문제 데이터 응답:", data);
         setProblemData(data);
       } catch (error) {
         console.error("문제 데이터를 가져오는 데 실패했습니다.", error);

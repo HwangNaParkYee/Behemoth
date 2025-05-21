@@ -9,20 +9,18 @@ const QuestionCommentList = ({ questionId }) => {
   const [editContent, setEditContent] = useState("");
   const [myMemberId, setMyMemberId] = useState(null);
 
-  const token = localStorage.getItem("token");
-
-
-
-
   useEffect(() => {
     const fetchMyMemberId = async () => {
-      if (!token) return;
       try {
-        const res = await fetch(`${API_BASE}/getMemberId`, {
-          headers: { Authorization: token },
+        const res = await fetch(`${API_BASE}/me`, {
+          method: "GET",
+          credentials: "include", // HTTP-only 쿠키를 포함하여 요청
         });
-        const id = await res.text();
-        setMyMemberId(id);
+        
+        if (res.ok) {
+          const userData = await res.json();
+          setMyMemberId(userData.username);
+        }
       } catch (err) {
         console.error("사용자 ID 가져오기 실패:", err);
       }
@@ -46,7 +44,7 @@ const QuestionCommentList = ({ questionId }) => {
             const res = await fetch(
               `${API_BASE}/comments_likes/likeCheck/${comment.id}`,
               {
-                headers: { Authorization: token },
+                credentials: "include", // HTTP-only 쿠키를 포함하여 요청
               }
             );
             const result = await res.text();
@@ -71,16 +69,16 @@ const QuestionCommentList = ({ questionId }) => {
   }, [questionId]);
 
   const handleLikeToggle = async (commentId) => {
-    if (!token) {
-      alert("로그인이 필요합니다.");
-      return;
-    }
-
     try {
       const res = await fetch(`${API_BASE}/comments_likes/${commentId}`, {
         method: "POST",
-        headers: { Authorization: token },
+        credentials: "include", // HTTP-only 쿠키를 포함하여 요청
       });
+
+      if (res.status === 401) {
+        alert("로그인이 필요합니다.");
+        return;
+      }
 
       const liked = await res.json();
       setComments((prev) =>
@@ -111,8 +109,8 @@ const QuestionCommentList = ({ questionId }) => {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: token,
         },
+        credentials: "include", // HTTP-only 쿠키를 포함하여 요청
         body: JSON.stringify({ content: editContent }),
       });
 
@@ -131,7 +129,7 @@ const QuestionCommentList = ({ questionId }) => {
     try {
       await fetch(`${API_BASE}/comments/delete/${commentId}`, {
         method: "DELETE",
-        headers: { Authorization: token },
+        credentials: "include", // HTTP-only 쿠키를 포함하여 요청
       });
 
       fetchComments(); // 삭제 후 갱신

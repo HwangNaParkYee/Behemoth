@@ -20,25 +20,41 @@ const AskQuestion = () => {
 
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      alert("로그인 후 이용해주세요.");
-      navigate("/login");
-      return;
-    }
-
-
-  // 문제 번호 전체 리스트 가져오기
-  fetch(`${API_BASE}/all-numbers`)
-    .then((res) => res.json())
-    .then((data) => {
-      setProblemList(data);
-      setFilteredList(data); // 초기 상태
-    })
-    .catch(() => {
-      setProblemList([]);
-      setFilteredList([]);
-    });
+    // 로그인 상태 확인
+    const checkAuth = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/me`, {
+          method: "GET",
+          credentials: "include",
+        });
+        
+        if (!res.ok) {
+          alert("로그인 후 이용해주세요.");
+          navigate("/login");
+          return;
+        }
+        
+        // 문제 번호 전체 리스트 가져오기
+        const numbersRes = await fetch(`${API_BASE}/all-numbers`, {
+          credentials: "include" // 쿠키 포함
+        });
+        
+        if (numbersRes.ok) {
+          const data = await numbersRes.json();
+          setProblemList(data);
+          setFilteredList(data); // 초기 상태
+        } else {
+          setProblemList([]);
+          setFilteredList([]);
+        }
+      } catch (error) {
+        console.error("인증 또는 데이터 로딩 에러:", error);
+        setProblemList([]);
+        setFilteredList([]);
+      }
+    };
+    
+    checkAuth();
   }, [navigate]);
 
 
@@ -72,7 +88,6 @@ const AskQuestion = () => {
       return;
     }
 
-    const token = localStorage.getItem("token");
     const questionData = {
       title,
       content,
@@ -85,12 +100,19 @@ const AskQuestion = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: token,
         },
+        credentials: "include", // HTTP-only 쿠키를 포함하여 요청
         body: JSON.stringify(questionData),
       });
 
-      if (!res.ok) throw new Error("서버 오류로 질문 등록 실패");
+      if (!res.ok) {
+        if (res.status === 401) {
+          alert("로그인 세션이 만료되었습니다. 다시 로그인해주세요.");
+          navigate("/login");
+          return;
+        }
+        throw new Error("서버 오류로 질문 등록 실패");
+      }
 
       const result = await res.json();
       alert(`질문이 성공적으로 등록되었습니다!\n[문제 ${result.problemNumber}] ${result.title}`);

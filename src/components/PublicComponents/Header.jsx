@@ -1,6 +1,7 @@
 // 📁 components/PublicComponents/Header.jsx
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { getUserInfo, logout } from "../../utils/auth";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -11,43 +12,101 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   
+  // 현재 쿠키 상태를 콘솔에 출력하는 함수
+  const logCookies = () => {
+    console.log("현재 쿠키 상태:", document.cookie);
+  };
+
   useEffect(() => {
-    // 토큰으로 사용자 정보 가져오기
-    const token = localStorage.getItem("token");
-    if (token) {
-      const fetchUserId = async () => {
-        try {
-          const response = await fetch(`${API_BASE}/getMemberId`, {
-            headers: { Authorization: `${token}` },
-          });
-          if (response.ok) {
-            const memberId = await response.text();
-            setUserId(memberId);
-          } else {
-            setUserId(null);
+    // 컴포넌트 마운트 시 쿠키 상태 확인
+    logCookies();
+    
+    // HTTP-only 쿠키 방식으로 사용자 정보 가져오기
+    const fetchUserId = async () => {
+      try {
+        console.log("Header - 사용자 정보 요청 시작");
+        
+        // 먼저 쿠키가 있는지 확인
+        logCookies();
+        
+        const response = await fetch(`${API_BASE}/me`, {
+          method: "GET",
+          credentials: "include", // HTTP-only 쿠키를 포함하여 요청
+          headers: {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0"
           }
-        } catch {
+        });
+        
+        console.log("Header - 응답 상태:", response.status);
+        console.log("Header - 응답 헤더:", [...response.headers.entries()]);
+        
+        if (response.ok) {
+          const userData = await response.json();
+          console.log("Header - 사용자 데이터:", userData);
+          // 백엔드 응답이 username을 반환하므로 이를 사용
+          setUserId(userData.username);
+        } else {
+          console.log("Header - 사용자 정보 없음");
           setUserId(null);
-        } finally {
-          setIsLoading(false);
         }
-      };
-      fetchUserId();
-    } else {
-      setUserId(null);
-      setIsLoading(false);
-    }
+      } catch (error) {
+        console.error("Header - 사용자 정보 가져오기 실패:", error);
+        setUserId(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchUserId();
   
     // ✅ 페이지 경로가 바뀔 때 드롭다운 닫기
     setDropdownOpen(false);
+    
+    // 10ms 간격으로 3번 시도 (비동기 처리 문제 해결을 위한 임시 방법)
+    const retryIntervals = [10, 500, 1000];
+    
+    retryIntervals.forEach(delay => {
+      setTimeout(() => {
+        console.log(`${delay}ms 후 재시도`);
+        fetchUserId();
+      }, delay);
+    });
+    
   }, [location]);
   
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    setUserId(null);
-    setDropdownOpen(false); // ✅ 로그아웃 시 드롭다운 닫기
-    navigate("/");
+  const handleLogout = async () => {
+    try {
+      console.log("로그아웃 요청 시작");
+      console.log("로그아웃 전 쿠키:", document.cookie);
+      
+      const response = await fetch(`${API_BASE}/logout`, {
+        method: "POST",
+        credentials: "include", // HTTP-only 쿠키를 포함하여 요청
+      });
+      
+      console.log("로그아웃 응답 상태:", response.status);
+      console.log("로그아웃 응답 헤더:", [...response.headers.entries()]);
+      
+      if (response.ok) {
+        console.log("로그아웃 성공");
+        setUserId(null);
+        setDropdownOpen(false); // ✅ 로그아웃 시 드롭다운 닫기
+        
+        console.log("로그아웃 후 쿠키:", document.cookie);
+        
+        // 페이지 새로고침 (쿠키 처리를 위해 약간 지연)
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 300);
+      } else {
+        console.error("로그아웃 실패");
+      }
+    } catch (error) {
+      console.error("로그아웃 요청 오류:", error);
+    }
   };
 
   return (

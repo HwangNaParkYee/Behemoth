@@ -13,10 +13,29 @@ const AllQuestions = () => {
   useEffect(() => {
     const fetchQuestions = async () => {
       try {
-        const res = await fetch(`${API_BASE}/article/findByAll`);
-        if (!res.ok) throw new Error("질문 목록을 불러오지 못했습니다.");
+        console.log("질문 목록 요청 시작");
+        const res = await fetch(`${API_BASE}/article/findByAll`, {
+          method: "GET",
+          credentials: "include", // 쿠키를 포함하여 요청
+          headers: {
+            "Cache-Control": "no-cache" // 캐시 방지
+          }
+        });
+        
+        console.log("질문 목록 응답 상태:", res.status);
+        
+        if (!res.ok) {
+          if (res.status === 401) {
+            console.error("인증 오류: 로그인이 필요합니다.");
+            // 401 에러 시 사용자에게 알림
+            alert("로그인이 필요한 서비스입니다. 로그인 후 다시 시도해주세요.");
+            return;
+          }
+          throw new Error("질문 목록을 불러오지 못했습니다.");
+        }
 
         const data = await res.json();
+        console.log("질문 목록 데이터:", data);
 
         // 백엔드 응답을 프론트 형식에 맞게 매핑
         const mapped = data.map((q) => ({
