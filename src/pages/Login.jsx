@@ -2,35 +2,33 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
-
 const Login = () => {
   const [userId, setUserId] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
-  const navigate = useNavigate(); // 로그인 성공 시 이동
+  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     console.log("로그인 시도:", { userId, password, rememberMe });
 
-    
     try {
       const response = await fetch(`${API_BASE}/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include", // ✅ 쿠키 포함 요청
         body: JSON.stringify({ memberId: userId, password }),
       });
-      
-      const result = await response.text();
+
       if (response.ok) {
-        console.log("로그인 성공:", result);
-        localStorage.setItem("token", result); // ✅ JWT 토큰 로컬스토리지에 저장
+        console.log("로그인 성공");
         alert("로그인 성공!");
-        navigate("/"); // 로그인 성공 후 홈으로 이동
+        navigate("/");
       } else {
-        console.error("로그인 실패:", result);
+        const errorMessage = await response.text();
+        console.error("로그인 실패:", errorMessage);
         alert("로그인 실패. 아이디 또는 비밀번호를 확인하세요.");
       }
     } catch (error) {
