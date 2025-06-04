@@ -7,7 +7,7 @@ import Footer from "../components/PublicComponents/Footer";
 const Problems = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [difficulty, setDifficulty] = useState("전체");
-  const [sortBy, setSortBy] = useState("latest");
+  const [sortBy, setSortBy] = useState("number");
 
   return (
     <div className="w-full">

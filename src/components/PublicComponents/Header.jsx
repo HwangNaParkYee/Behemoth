@@ -120,6 +120,7 @@ const Header = () => {
             <li><Link to="/about" className="hover:text-blue-600">소개</Link></li>
             <li><Link to="/problems" className="hover:text-blue-600">문제 게시판</Link></li>
             <li><Link to="/questions" className="hover:text-blue-600">질문 게시판</Link></li>
+            <li><Link to="/problem-create" className="hover:text-blue-600">문제 만들기</Link></li>
             {isLoading ? (
               <li className="text-gray-400">로딩 중...</li>
             ) : userId ? (

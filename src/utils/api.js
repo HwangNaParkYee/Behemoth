@@ -112,7 +112,7 @@ export const checkAuth = async () => {
   try {
     const response = await apiGet('/me');
     return response.ok;
-  } catch (error) {
+  } catch (_error) {
     return false;
   }
 };
@@ -126,7 +126,32 @@ export const getUserInfo = async () => {
     const response = await apiGet('/me');
     if (!response.ok) return null;
     return await response.json();
-  } catch (error) {
+  } catch (_error) {
     return null;
+  }
+};
+
+/**
+ * LLM을 사용하여 문제를 생성하는 함수
+ * @param {number} level - 문제 난이도 (1-5)
+ * @param {string} prompt - 문제 생성을 위한 프롬프트
+ * @returns {Promise<Object>} 생성된 문제 데이터
+ */
+export const generateProblem = async (level, prompt) => {
+  try {
+    const response = await apiPost('/savePromptProblem', {
+      level: level,
+      prompt: prompt
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || '문제 생성에 실패했습니다.');
+    }
+    
+    return await response.json();
+  } catch (error) {
+    console.error('문제 생성 API 오류:', error);
+    throw error;
   }
 };
