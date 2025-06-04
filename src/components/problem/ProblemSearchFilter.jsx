@@ -22,11 +22,11 @@ const ProblemSearchFilter = ({ searchQuery, setSearchQuery, difficulty, setDiffi
         className="w-36 h-10 bg-transparent border-b border-gray-300 focus:border-blue-500 focus:ring-0 text-sm"
       >
         <option value="전체">난이도</option>
-        <option value="Lv.1">Lv.1</option>
-        <option value="Lv.2">Lv.2</option>
-        <option value="Lv.3">Lv.3</option>
-        <option value="Lv.4">Lv.4</option>
-        <option value="Lv.5">Lv.5</option>
+        <option value="1">Lv.1</option>
+        <option value="2">Lv.2</option>
+        <option value="3">Lv.3</option>
+        <option value="4">Lv.4</option>
+        <option value="5">Lv.5</option>
       </select>
 
       {/* 정렬 선택 */}
@@ -35,7 +35,7 @@ const ProblemSearchFilter = ({ searchQuery, setSearchQuery, difficulty, setDiffi
         onChange={(e) => setSortBy(e.target.value)}
         className="w-36 h-10 bg-transparent border-b border-gray-300 focus:border-blue-500 focus:ring-0 text-sm"
       >
-        <option value="latest">최신순</option>
+        <option value="number">번호순</option>
         <option value="solved">완료한 사람순</option>
         <option value="successRate">정답률순</option>
       </select>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Footer from "../components/PublicComponents/Footer";
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
 
@@ -72,7 +74,8 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+  <div className="flex flex-col min-h-screen"> {/* Add flex-col and min-h-screen here */}
+    <div className="flex-grow flex justify-center items-center bg-col">
       <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
         <h2 className="text-2xl font-bold text-gray-800 text-center mb-6">Log in</h2>
 
@@ -126,6 +129,8 @@ const Login = () => {
         </div>
       </div>
     </div>
+  <Footer />
+  </div>
   );
 };
 

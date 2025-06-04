@@ -15,6 +15,7 @@ import QuestionDetail from "./pages/QuestionDetail";
 import AllQuestions from './pages/AllQuestions';
 import QuestionCreate from "./pages/QuestionCreate";
 import MyPage from "./pages/MyPage"; // 꼭 import 해주세요!
+import ProblemCreate from "./pages/ProblemCreate"; // 문제 만들기 페이지 임포트
 
 
 
@@ -49,6 +50,11 @@ function App() {
           <Route path="/mypage" element={
             <ProtectedRoute>
               <MyPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/problem-create" element={
+            <ProtectedRoute>
+              <ProblemCreate />
             </ProtectedRoute>
           } />
 

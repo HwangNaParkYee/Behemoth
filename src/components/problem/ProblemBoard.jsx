@@ -57,10 +57,12 @@ const ProblemBoard = ({ searchQuery, difficulty, sortBy }) => {
   }
 
   if (difficulty !== "전체") {
-    filteredProblems = filteredProblems.filter((p) => p.lv === difficulty);
+    filteredProblems = filteredProblems.filter((p) => p.lv === parseInt(difficulty));
   }
 
-  if (sortBy === "solved") {
+  if (sortBy === "number") {
+    filteredProblems.sort((a, b) => a.problemNumber - b.problemNumber);
+  } else if (sortBy === "solved") {
     filteredProblems.sort((a, b) => b.solved - a.solved);
   } else if (sortBy === "successRate") {
     filteredProblems.sort((a, b) => b.successRate - a.successRate);
