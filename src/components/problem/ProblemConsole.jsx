@@ -26,7 +26,7 @@ const ProblemConsole = ({ code, setCode, output, setOutput, problemId }) => {
       // 요청 보낼 데이터 객체 준비
       const dto = {
         problemId: problemId,  // 문제 ID
-        answer: code,  // textarea에 작성된 코드
+        answer: code.trimEnd(),  // textarea에 작성된 코드 (끝 부분 공백과 줄바꿈 제거)
       };
 
       // 백엔드로 POST 요청 보내기
@@ -67,7 +67,7 @@ const ProblemConsole = ({ code, setCode, output, setOutput, problemId }) => {
       // 요청 보낼 데이터 객체 준비
       const dto = {
         problemId: problemId,  // 문제 ID
-        answer: code,  // textarea에 작성된 코드
+        answer: code.trimEnd(),  // textarea에 작성된 코드 (끝 부분 공백과 줄바꿈 제거)
       };
 
       // 백엔드로 제출 요청 보내기
@@ -99,6 +99,8 @@ const ProblemConsole = ({ code, setCode, output, setOutput, problemId }) => {
         className="w-full h-80 bg-black text-white font-mono p-2 rounded-md mt-2"
         value={code}
         onChange={(e) => setCode(e.target.value)} // 사용자가 입력한 코드 저장
+        placeholder='명령어를 입력해주세요'
+        spellCheck="false" // 문법 검사 빨간줄 제거
       ></textarea>
       <div className="bg-black text-gray-400 p-2 mt-2 rounded-md h-40">{output}</div>
 

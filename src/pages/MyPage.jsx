@@ -45,14 +45,18 @@ const MyPage = () => {
     checkAuth();
   }, [navigate, year]);
 
+  // 좋아요한 문제 목록 상태 추가
+  const [likedProblems, setLikedProblems] = useState([]);
+
   // 마이페이지 데이터 가져오기
   const fetchData = async () => {
     try {
-      const [statRes, solvedRes, wrongRes, heatmapRes] = await Promise.all([
+      const [statRes, solvedRes, wrongRes, heatmapRes, likedRes] = await Promise.all([
         apiGet('/reviews/my-page/statistics'),
         apiGet('/reviews/my-page/solved-problems'),
         apiGet('/reviews/my-page/wrong-problems'),
         apiGet('/reviews/my-page/activity-history'),
+        apiGet('/problem_likes/user-liked'), // 좋아요한 문제 목록 API 호출 추가
       ]);
 
       if (statRes.ok && solvedRes.ok && wrongRes.ok && heatmapRes.ok) {
@@ -71,6 +75,12 @@ const MyPage = () => {
         setHeatmapData(thisYearData);
       } else {
         console.error("일부 데이터 불러오기 실패");
+      }
+
+      // 좋아요한 문제 목록 처리
+      if (likedRes.ok) {
+        const likedData = await likedRes.json();
+        setLikedProblems(Array.isArray(likedData) ? likedData : []);
       }
     } catch (error) {
       console.error("데이터 불러오기 실패:", error);
@@ -175,6 +185,24 @@ const MyPage = () => {
                   key={`wrong-${problem.problemId}`}
                   to={`/problem/${problem.problemId}`}
                   className="inline-block text-red-500 font-medium mr-2 hover:underline"
+                >
+                  {problem.problemNumber}
+                </Link>
+              ))
+            )}
+          </p>
+        </div>
+
+        {/* 좋아요한 문제 목록 */}
+        <div className="bg-white p-6 rounded-lg shadow-md">
+          <h3 className="text-lg font-bold text-gray-800 mb-2 text-yellow-600">좋아요한 문제 목록</h3>
+          <p className="text-sm text-gray-700">
+            {likedProblems.length === 0 ? "좋아요한 문제가 없습니다." : (
+              likedProblems.map((problem) => (
+                <Link
+                  key={`liked-${problem.problemId}`}
+                  to={`/problem/${problem.problemId}`}
+                  className="inline-block text-yellow-600 font-medium mr-2 hover:underline"
                 >
                   {problem.problemNumber}
                 </Link>
