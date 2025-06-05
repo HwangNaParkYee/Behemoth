@@ -113,7 +113,7 @@ const Header = () => {
     <header className="bg-white shadow-md py-6 fixed top-0 w-full z-50">
       <div className="w-full max-w-5xl mx-auto flex justify-between items-center px-4">
         <Link to="/" className="text-xl font-bold text-gray-800">
-          Kernel Quest
+          CLI Quest
         </Link>
         <nav>
           <ul className="flex space-x-4 text-sm">
