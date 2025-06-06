@@ -68,8 +68,8 @@ const ProblemQuestions = () => {
         {/* 문제 상단 버튼 */}
         <ProblemHeader id={id} />
 
-        {/* 검색 바 */}
-        <QuestionSearchBar onSearch={handleSearch} />
+        {/* 검색 바 - 문제 번호 전달 */}
+        <QuestionSearchBar onSearch={handleSearch} problemNumber={id} />
 
         {/* 질문 테이블 */}
         <QuestionTable questions={filtered} />
