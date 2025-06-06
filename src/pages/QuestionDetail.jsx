@@ -175,7 +175,7 @@ const QuestionDetail = () => {
               질문 목록으로
             </Link>
             <span className="mx-2 text-gray-400">|</span>
-            <Link to={`/problem/${question.problemNumber}`} className="text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+            <Link to={`/problem/${questionId}`} className="text-blue-600 hover:text-blue-700 transition-colors flex items-center">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 mr-1">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09z" />
               </svg>
