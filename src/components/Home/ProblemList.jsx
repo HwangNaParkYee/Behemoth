@@ -10,11 +10,11 @@ const ProblemList = () => {
       <section className="py-12 px-6">
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-6">
           {problems.map((category, index) => (
-            <div key={index} className="bg-white p-4 shadow-md rounded-lg">
+            <div key={index} className="bg-white p-4 shadow-md rounded-lg border border-gray-200">
               <h3 className="text-lg font-semibold mb-3">{category.title}</h3>
               <ul className="text-sm text-gray-600">
                 {category.items.map((item, i) => (
-                  <li key={i} className="border-b py-1">{item}</li>
+                  <li key={i} className="border-b border-gray-100 py-1">{item}</li>
                 ))}
               </ul>
             </div>

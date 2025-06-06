@@ -92,14 +92,15 @@ const AllQuestions = () => {
     <div className="w-full">
       <BannerSection />
 
-      <div className="max-w-5xl mx-auto p-6 space-y-6">
-        <h1 className="text-xl font-bold text-gray-800">📋 전체 질문 게시판</h1>
+      {/* 질문 리스트 페이지 */}
+      <div className="min-h-screen bg-gray-50 flex justify-center">
+        <div className="w-full max-w-5xl px-4 py-6">
+          {/* 검색 & 필터링 컴포넌트 */}
+          <QuestionSearchBar onSearch={handleSearch} />
 
-        {/* 🔍 검색 바 추가 */}
-        <QuestionSearchBar onSearch={handleSearch} />
-
-        {/* 질문 테이블 표시 */}
-        <QuestionTable questions={filtered} />
+          {/* 질문 테이블 표시 */}
+          <QuestionTable questions={filtered} />
+        </div>
       </div>
 
       <Footer />

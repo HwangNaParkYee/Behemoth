@@ -66,7 +66,7 @@ const TerminalInput = () => {
   }, []);
 
   return (
-    <div className="bg-black text-green-500 font-mono p-4 rounded-lg w-full max-w-3xl mx-auto my-6">
+    <div className="bg-black text-green-500 font-mono p-4 rounded-lg w-full max-w-3xl mx-auto my-6 shadow-lg border border-gray-800">
       {/* "Hello world :)" 글자 출력 */}
       <div className="text-lg mb-4">{helloWorld}</div>
 
