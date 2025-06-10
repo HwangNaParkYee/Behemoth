@@ -1,5 +1,5 @@
-import React from 'react';  // ProblemDetailPage 임포트 추가
-import { Route, Routes } from 'react-router-dom';
+import React, { useEffect } from 'react';  // useEffect 추가
+import { Route, Routes, useLocation } from 'react-router-dom';  // useLocation 추가
 import Header from './components/PublicComponents/Header';  // HeaderBar 임포트
 import ProtectedRoute from './components/ProtectedRoute';  // 보호된 라우트 컴포넌트
 import Home from "./pages/Home"; // 추가된 메인 페이지
@@ -17,13 +17,23 @@ import QuestionCreate from "./pages/QuestionCreate";
 import MyPage from "./pages/MyPage"; // 꼭 import 해주세요!
 import ProblemCreate from "./pages/ProblemCreate"; // 문제 만들기 페이지 임포트
 
+// ScrollToTop 컴포넌트 추가
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+};
 
 function App() {
   return (
     <div>
       {/* HeaderBar를 모든 페이지에 추가 */}
       <Header />
+      <ScrollToTop /> {/* ScrollToTop 컴포넌트 추가 */}
       {/* 상단에 고정된 헤더 아래에 다른 페이지 렌더링 */}
       <div className="pt-20"> {/* pt-20: 상단 네비게이션 바 아래로 여백을 줍니다 */}
         <Routes>
