@@ -6,7 +6,6 @@ import Button from '../../components/ui/Button';
 import Tag from '../../components/ui/Tag';
 import { formatNumber, problemNumber, timeAgo } from '../../lib/format';
 import ProblemCard from '../problems/ProblemCard';
-import Playground from './Playground';
 
 function SectionHead({ title, children, to, linkLabel }) {
   return (
@@ -28,10 +27,10 @@ function SectionHead({ title, children, to, linkLabel }) {
   );
 }
 
-export function Hero({ authenticated, counts }) {
+export function Hero({ authenticated, counts, panel }) {
   return (
     <section className="border-b border-line bg-paper">
-      <Container className="grid gap-16 pb-16 pt-14 md:grid-cols-[1fr_1.05fr] md:items-end md:gap-12 md:pb-20 md:pt-20">
+      <Container className="grid grid-cols-1 gap-16 pb-16 pt-14 md:grid-cols-[1fr_1.05fr] md:items-end md:gap-12 md:pb-20 md:pt-20">
         <div>
           <h1 className="font-display text-[104px] leading-[0.85] tracking-[-0.04em] text-ink sm:text-[132px]">
             Type<span className="text-lime">.</span>
@@ -61,7 +60,7 @@ export function Hero({ authenticated, counts }) {
             </p>
           )}
         </div>
-        <Playground className="mt-10 md:mt-0" />
+        {panel}
       </Container>
     </section>
   );
@@ -75,7 +74,7 @@ export function Discover({ problems }) {
         <SectionHead title="Discover" to="/problems" linkLabel="전체 문제 보기">
           북마크가 많이 쌓인 문제부터 골라 봤어요.
         </SectionHead>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
           {problems.map((problem) => (
             <ProblemCard key={problem.id} problem={problem} to={`/problem/${problem.id}`} />
           ))}
@@ -89,7 +88,7 @@ export function Activity({ popular, recent, titleOf }) {
   if (!popular?.length && !recent?.length) return null;
   return (
     <section>
-      <Container className="grid gap-16 pt-24 md:grid-cols-2 md:gap-12">
+      <Container className="grid grid-cols-1 gap-16 pt-24 md:grid-cols-2 md:gap-12">
         <div>
           <h2 className="text-[20px] font-bold text-ink">요즘 많이 푸는 문제</h2>
           <p className="mt-1.5 text-sm text-mute">최근 30일 동안 제출이 많았던 순서예요.</p>
@@ -138,7 +137,7 @@ export function CreateBanner() {
   return (
     <section>
       <Container className="py-24">
-        <div className="grid items-center gap-10 overflow-hidden rounded-md bg-card-sky px-8 py-10 sm:px-12 md:grid-cols-[1fr_auto]">
+        <div className="grid grid-cols-1 items-center gap-10 overflow-hidden rounded-md bg-card-sky px-8 py-10 sm:px-12 md:grid-cols-[1fr_auto]">
           <div>
             <h2 className="text-[24px] font-bold leading-snug text-ink">연습하고 싶은 상황이 따로 있나요?</h2>
             <p className="mt-3 max-w-lg text-[15px] leading-7 text-ink/75">

@@ -50,7 +50,7 @@ export default function QuestionEdit() {
   return (
     <Container className="py-12 sm:py-16">
       <PageTitle title="Edit">제목과 내용, 관련 명령어를 고칠 수 있어요.</PageTitle>
-      <div className="mt-10 grid gap-12 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
+      <div className="mt-10 grid grid-cols-1 gap-12 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
         <QuestionForm key={article.id} initial={article} problemLocked submitLabel="저장하기" cancelTo={`/questions/${article.id}`} onSubmit={save} />
         <WritingTips className="lg:sticky lg:top-24 lg:self-start" />
       </div>

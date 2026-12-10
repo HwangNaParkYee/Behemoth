@@ -95,7 +95,7 @@ function QuestionThread({ rawId, user }) {
 
   return (
     <Container className="py-10 sm:py-14">
-      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           <article>
             <nav aria-label="위치" className="flex items-center gap-2 font-mono text-[13px] text-mute">

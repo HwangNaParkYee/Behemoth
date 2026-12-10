@@ -3,7 +3,7 @@ import Wordmark from '../../components/ui/Wordmark';
 
 export default function AuthShell({ title, description, children }) {
   return (
-    <Container className="grid flex-1 gap-10 py-10 md:grid-cols-[1fr_minmax(0,420px)] md:items-stretch md:py-16">
+    <Container className="grid grid-cols-1 flex-1 gap-10 py-10 md:grid-cols-[1fr_minmax(0,420px)] md:items-stretch md:py-16">
       <aside className="hidden flex-col justify-between rounded-md bg-paper p-10 md:flex">
         <div>
           <p className="text-[22px] font-semibold leading-[1.5] text-ink">

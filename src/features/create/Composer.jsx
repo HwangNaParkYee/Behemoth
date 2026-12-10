@@ -152,7 +152,7 @@ export default function Composer({ username }) {
 
   return (
     <>
-      <div className="mt-10 grid gap-x-16 gap-y-14 sm:mt-14 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
+      <div className="mt-10 grid grid-cols-1 gap-x-16 gap-y-14 sm:mt-14 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
         <div ref={mainRef} className="min-w-0 scroll-mt-24">
           {main}
         </div>

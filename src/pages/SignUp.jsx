@@ -86,7 +86,7 @@ export default function SignUp() {
             onChange={set('password')}
             error={shown.password}
           />
-          <ul className="mt-3 grid gap-1.5 sm:grid-cols-2" aria-label="비밀번호 조건">
+          <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2" aria-label="비밀번호 조건">
             {PASSWORD_RULES.map((rule) => {
               const ok = rule.test(form.password);
               return (
@@ -109,7 +109,7 @@ export default function SignUp() {
           error={shown.confirm}
         />
         <TextField label="이름" name="name" autoComplete="name" value={form.name} onChange={set('name')} error={shown.name} hint="다른 사람에게는 보이지 않아요." />
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <TextField
             label="이메일"
             trailing={<span className="text-[12px] text-faint">선택</span>}

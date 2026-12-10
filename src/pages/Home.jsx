@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { problemsApi, reviewsApi } from '../api';
 import { useAuth } from '../auth/AuthContext';
+import HeroPanel from '../features/home/HeroPanel';
 import { Activity, CreateBanner, Discover, Hero } from '../features/home/HomeSections';
 import { toDate } from '../lib/format';
 import { useApi } from '../lib/useApi';
@@ -24,7 +25,7 @@ function pickFeatured(problems) {
 
 export default function Home() {
   useTitle(null);
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const authenticated = status === 'authenticated';
   const problems = useApi(() => problemsApi.list(), []);
   const reviews = useApi(() => reviewsApi.all(), []);
@@ -62,7 +63,21 @@ export default function Home() {
 
   return (
     <>
-      <Hero authenticated={authenticated} counts={counts} />
+      <Hero
+        authenticated={authenticated}
+        counts={counts}
+        panel={
+          status === 'loading' ? null : (
+            <HeroPanel
+              authenticated={authenticated}
+              username={user?.username}
+              problems={problems.data}
+              reviews={reviews.data}
+              className="mt-10 md:mt-0"
+            />
+          )
+        }
+      />
       <Discover problems={featured} />
       {activity && problems.data && <Activity popular={activity.popular} recent={activity.recent} titleOf={titleOf} />}
       <CreateBanner />

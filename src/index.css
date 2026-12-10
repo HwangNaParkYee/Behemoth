@@ -27,6 +27,11 @@
   --color-card-sky: #92bce4;
   --color-card-slate: #6a6a6a;
   --color-card-oat: #f2f1e6;
+  --color-heat-0: #efede4;
+  --color-heat-1: #dcfbc2;
+  --color-heat-2: #c0fa91;
+  --color-heat-3: #9cff50;
+  --color-heat-4: #5cc52a;
 
   --font-*: initial;
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -128,17 +133,17 @@
   rx: 2px;
 }
 .react-calendar-heatmap .color-empty {
-  fill: #efede4;
+  fill: var(--color-heat-0);
 }
 .react-calendar-heatmap .color-scale-1 {
-  fill: #dcfbc2;
+  fill: var(--color-heat-1);
 }
 .react-calendar-heatmap .color-scale-2 {
-  fill: #c0fa91;
+  fill: var(--color-heat-2);
 }
 .react-calendar-heatmap .color-scale-3 {
-  fill: #9cff50;
+  fill: var(--color-heat-3);
 }
 .react-calendar-heatmap .color-scale-4 {
-  fill: #5cc52a;
+  fill: var(--color-heat-4);
 }

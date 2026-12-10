@@ -36,7 +36,7 @@ export default function QuestionCreate() {
         <br className="sm:hidden" />
         무엇을 해 봤는지 적어 주세요.
       </PageTitle>
-      <div className="mt-10 grid gap-12 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
+      <div className="mt-10 grid grid-cols-1 gap-12 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
         <QuestionForm
           key={fromProblem ?? 'new'}
           initial={{ problemId: fromProblem }}
