@@ -8,6 +8,7 @@ import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
 import Wordmark from '../ui/Wordmark';
 import Container from './Container';
+import NavMenu from './NavMenu';
 
 const links = [
   { to: '/problems', label: '문제' },
@@ -75,26 +76,9 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white">
-      <Container className="flex h-16 items-center gap-10">
+      <Container className="flex h-16 items-center gap-8">
         <Wordmark className="text-[24px]" />
-        <nav className="hidden items-center gap-7 md:flex">
-          {links.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                cx('relative py-1 text-[15px] transition-colors', isActive ? 'font-semibold text-ink' : 'text-ink-2 hover:text-ink')
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {link.label}
-                  {isActive && <span aria-hidden className="absolute -bottom-1.5 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-lime" />}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
+        <NavMenu />
         <div className="ml-auto hidden items-center gap-2 md:flex">
           {status === 'authenticated' && user ? (
             <UserMenu user={user} onLogout={onLogout} />

@@ -5,11 +5,6 @@ import { formatPercent, problemNumber } from '../../lib/format';
 
 export default function ProblemCard({ problem, to, className, footer }) {
   const info = levelInfo(problem.level);
-  const body = problem.question ? (
-    <p className="line-clamp-5 font-serif text-[16px] leading-[1.85]">{problem.question}</p>
-  ) : (
-    <p className="font-serif text-[21px] leading-[1.6]">{problem.title}</p>
-  );
 
   const content = (
     <>
@@ -17,9 +12,9 @@ export default function ProblemCard({ problem, to, className, footer }) {
         <span className="font-mono">#{problemNumber(problem.id)}</span>
         <span>{info.label}</span>
       </div>
-      <div className="mt-5">{body}</div>
-      <div className="mt-auto pt-8 text-[12px] leading-5 opacity-75">
-        {problem.question && <p className="font-medium">{problem.title}</p>}
+      <h3 className="mt-4 text-[20px] font-bold leading-[1.4] tracking-[-0.02em]">{problem.title}</h3>
+      {problem.question && <p className="mt-2.5 line-clamp-3 text-[14px] leading-6 opacity-80">{problem.question}</p>}
+      <div className="mt-auto pt-6 text-[13px] opacity-75">
         {footer ?? (
           <p>
             정답률 {formatPercent(problem.correctRate)} · 북마크 {problem.likes}
@@ -29,7 +24,7 @@ export default function ProblemCard({ problem, to, className, footer }) {
     </>
   );
 
-  const classes = cx('flex min-h-60 flex-col rounded-md p-6 transition-[filter] duration-150', info.card, to && 'hover:brightness-[0.97]', className);
+  const classes = cx('flex flex-col rounded-md p-6 transition-[filter] duration-150', problem.question ? 'min-h-52' : 'min-h-40', info.card, to && 'hover:brightness-[0.97]', className);
 
   return to ? (
     <Link to={to} className={classes}>

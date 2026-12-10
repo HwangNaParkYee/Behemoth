@@ -4,7 +4,6 @@ import Container from '../../components/layout/Container';
 import Avatar from '../../components/ui/Avatar';
 import Button from '../../components/ui/Button';
 import Tag from '../../components/ui/Tag';
-import { cx } from '../../lib/cx';
 import { formatNumber, problemNumber, timeAgo } from '../../lib/format';
 import ProblemCard from '../problems/ProblemCard';
 import Playground from './Playground';
@@ -149,12 +148,10 @@ export function CreateBanner() {
               문제 만들기
             </Button>
           </div>
-          <div className={cx('hidden w-72 rotate-2 rounded-md bg-white p-5 md:block')}>
-            <p className="font-mono text-[11px] text-mute">초안 · 보통</p>
-            <p className="mt-3 font-serif text-[15px] leading-7 text-ink">
-              /var/log/app 아래에서 7일 넘게 지난 로그만 골라 하나로 압축해 주세요. 원본은 지워도 돼요.
-            </p>
-            <p className="mt-5 text-[12px] text-mute">오래된 로그 정리하기</p>
+          <div className="hidden w-72 rotate-2 rounded-md bg-white p-5 md:block">
+            <p className="text-[11px] text-mute">초안 · 보통</p>
+            <p className="mt-2.5 text-[16px] font-bold text-ink">오래된 로그 정리하기</p>
+            <p className="mt-2 text-[14px] leading-6 text-ink-2">/var/log/app 아래에서 7일 넘게 지난 로그만 골라 하나로 압축해 주세요. 원본은 지워도 돼요.</p>
           </div>
         </div>
       </Container>

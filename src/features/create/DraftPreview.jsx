@@ -18,12 +18,12 @@ export default function DraftPreview({ draft, level, confirming, error, onConfir
       <p className="mt-1.5 text-[14px] leading-6 text-ink-2">읽어 보고 괜찮으면 등록해 주세요. 어색하면 버리고 설명을 고쳐 다시 만들 수 있어요.</p>
 
       <article className={cx('mt-6 rounded-md px-6 py-7 sm:px-9 sm:py-9', info.card)}>
-        <div className="flex items-center justify-between font-mono text-[12px] opacity-70">
+        <div className="flex items-center justify-between text-[12px] opacity-70">
           <span>초안</span>
           <span>{info.label}</span>
         </div>
-        <p className="mt-6 whitespace-pre-wrap font-serif text-[17px] leading-[1.9]">{draft?.question?.trim() || '지문이 비어 있어요.'}</p>
-        <p className="mt-10 text-[15px] font-semibold">{draft?.title || '제목 없음'}</p>
+        <h3 className="mt-4 text-[22px] font-bold leading-[1.4] tracking-[-0.02em]">{draft?.title || '제목 없음'}</h3>
+        <p className="mt-4 whitespace-pre-wrap text-[16px] leading-[1.85]">{draft?.question?.trim() || '지문이 비어 있어요.'}</p>
       </article>
 
       {hint ? (
