@@ -1,83 +1,76 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import BannerSection from "../components/PublicComponents/BannerSection";
-import Footer from "../components/PublicComponents/Footer";
-import ProblemHeader from "../components/problem/ProblemHeader";
-import QuestionTable from "../components/Question/QuestionTable";
-import QuestionSearchBar from "../components/Question/QuestionSearchBar";
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
+import { useMemo } from 'react';
+import { useParams } from 'react-router-dom';
+import { articlesApi, errorMessage } from '../api';
+import { useAuth } from '../auth/AuthContext';
+import { Button, EmptyState, Loading } from '../components/ui';
+import { sortArticles } from '../features/board/board';
+import ListToolbar from '../features/board/ListToolbar';
+import QuestionList from '../features/board/QuestionList';
+import { useListParams } from '../features/board/useListParams';
+import LoginGate from '../features/problems/LoginGate';
+import ProblemFrame from '../features/problems/ProblemFrame';
+import { useProblemSummary } from '../features/problems/useProblemSummary';
+import { useApi } from '../lib/useApi';
+import { useTitle } from '../lib/useTitle';
 
+function ProblemBoard({ problemId }) {
+  const { data, error, reload } = useApi(() => articlesApi.byProblem(problemId), [problemId]);
+  const [{ sort, page }, update] = useListParams();
+  const sorted = useMemo(() => (data ? sortArticles(data, sort) : []), [data, sort]);
+  const askTo = `/questions/new?problemId=${problemId}`;
 
-const ProblemQuestions = () => {
-  const { id } = useParams();
-  const [questions, setQuestions] = useState([]);
-  const [filtered, setFiltered] = useState([]);
-
-  useEffect(() => {
-    const fetchQuestions = async () => {
-      try {
-        const res = await fetch(`${API_BASE}/article/findByProblemId/${id}`);
-        if (!res.ok) throw new Error("데이터 요청 실패");
-
-        const data = await res.json();
-
-        // commentNumbers → commentCount 로 이름 맞춰줌
-        const formatted = data.map((q) => ({
-          ...q,
-          problemNumber: q.problemNumber, // 기존 컴포넌트에서 problemNumber를 기대
-          commentCount: q.commentNumbers,
-        }));
-
-        setQuestions(formatted);
-        setFiltered(formatted);
-      } catch (err) {
-        console.error("❌ 문제별 질문 불러오기 실패:", err);
-      }
-    };
-
-    fetchQuestions();
-  }, [id]);
-
-  const handleSearch = (filter, keyword) => {
-    const lowerKeyword = keyword.toLowerCase();
-
-    const result = questions.filter((q) => {
-      if (!keyword.trim()) return true;
-
-      switch (filter) {
-        case "제목":
-          return q.title.toLowerCase().includes(lowerKeyword);
-        case "작성자":
-          return q.memberId.toLowerCase().includes(lowerKeyword);
-        default:
-          return (
-            q.title.toLowerCase().includes(lowerKeyword) ||
-            q.memberId.toLowerCase().includes(lowerKeyword)
-          );
-      }
-    });
-
-    setFiltered(result);
-  };
+  if (error && !data) {
+    return (
+      <EmptyState
+        art="error"
+        title="질문을 불러오지 못했어요"
+        action={
+          <Button variant="outline" onClick={reload}>
+            다시 불러오기
+          </Button>
+        }
+      >
+        {errorMessage(error)}
+      </EmptyState>
+    );
+  }
+  if (!data) return <Loading label="질문을 불러오는 중이에요" />;
+  if (!data.length) {
+    return (
+      <EmptyState art="empty" title="이 문제에는 아직 질문이 없어요" action={<Button to={askTo}>이 문제 질문하기</Button>}>
+        막힌 곳이 있다면 첫 질문을 남겨 보세요.
+      </EmptyState>
+    );
+  }
 
   return (
-    <div className="w-full">
-      <BannerSection />
-
-      <div className="max-w-5xl mx-auto p-6 space-y-6">
-        {/* 문제 상단 버튼 */}
-        <ProblemHeader id={id} />
-
-        {/* 검색 바 - 문제 번호 전달 */}
-        <QuestionSearchBar onSearch={handleSearch} problemNumber={id} />
-
-        {/* 질문 테이블 */}
-        <QuestionTable questions={filtered} />
-      </div>
-
-      <Footer />
-    </div>
+    <QuestionList
+      toolbar={
+        <ListToolbar count={data.length} sort={sort} onSort={(value) => update({ sort: value })}>
+          <Button to={askTo}>이 문제 질문하기</Button>
+        </ListToolbar>
+      }
+      articles={sorted}
+      showProblem={false}
+      page={page}
+      onPageChange={(next) => update({ page: next })}
+    />
   );
-};
+}
 
-export default ProblemQuestions;
+export default function ProblemQuestions() {
+  const { id } = useParams();
+  const { status } = useAuth();
+  const { problem, error } = useProblemSummary(id);
+  useTitle(problem ? `${problem.title} 질문` : '질문');
+  // 없는 문제면 ProblemFrame이 안내를 띄우므로, 문제가 확인된 뒤에 목록을 부른다.
+  const ready = Boolean(problem || error);
+
+  return (
+    <ProblemFrame problemId={id}>
+      {(status === 'loading' || (status === 'authenticated' && !ready)) && <Loading />}
+      {status === 'guest' && <LoginGate title="로그인하면 질문을 볼 수 있어요">이 문제에 올라온 질문과 댓글은 로그인한 사람에게만 보여요.</LoginGate>}
+      {status === 'authenticated' && ready && <ProblemBoard key={id} problemId={id} />}
+    </ProblemFrame>
+  );
+}

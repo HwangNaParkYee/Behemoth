@@ -1,1 +1,147 @@
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "@fontsource/gabarito/800.css";
+@import "@fontsource/noto-serif-kr/400.css";
+@import "@fontsource/noto-serif-kr/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 @import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-paper: #f4f1e9;
+  --color-oat: #f2f1e6;
+  --color-ink: #212121;
+  --color-ink-2: #4a4a4a;
+  --color-mute: #808080;
+  --color-faint: #a8a8a8;
+  --color-line: #e7e7d9;
+  --color-edge: #dcdddc;
+  --color-fill: #f3f4f6;
+  --color-lime: #9cff50;
+  --color-lime-deep: #86e83a;
+  --color-moss: #3e8e1f;
+  --color-coral: #ff5858;
+  --color-sky-ink: #6a8fbb;
+  --color-card-butter: #fbf697;
+  --color-card-mint: #b2d2ce;
+  --color-card-sky: #92bce4;
+  --color-card-slate: #6a6a6a;
+  --color-card-oat: #f2f1e6;
+
+  --font-*: initial;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: Gabarito, "Pretendard Variable", Pretendard, sans-serif;
+  --font-serif: "Noto Serif KR", "Apple Myungjo", serif;
+  --font-mono: "IBM Plex Mono", "Pretendard Variable", Pretendard, ui-monospace, monospace;
+
+  --shadow-*: initial;
+  --shadow-float: 0 10px 32px rgb(33 33 33 / 0.12), 0 2px 6px rgb(33 33 33 / 0.06);
+}
+
+@layer base {
+  :root {
+    --header-h: 65px;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply bg-white text-ink font-sans antialiased;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-faint);
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+}
+
+@layer components {
+  .prose-quest {
+    @apply text-[15px] leading-7 text-ink;
+  }
+  .prose-quest p + p {
+    @apply mt-3;
+  }
+  .prose-quest code {
+    @apply rounded bg-oat px-1.5 py-0.5 text-[0.9em];
+  }
+  .prose-quest pre {
+    @apply my-3 overflow-x-auto rounded-md bg-ink px-4 py-3 text-[13px] leading-6 text-paper;
+  }
+  .prose-quest pre code {
+    @apply bg-transparent p-0;
+  }
+  .prose-quest ul {
+    @apply my-2 list-disc pl-5;
+  }
+  .prose-quest ol {
+    @apply my-2 list-decimal pl-5;
+  }
+
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  }
+}
+
+.react-calendar-heatmap {
+  width: 100%;
+}
+.react-calendar-heatmap text {
+  font-family: var(--font-sans);
+  font-size: 8px;
+  fill: var(--color-mute);
+}
+.react-calendar-heatmap rect {
+  rx: 2px;
+}
+.react-calendar-heatmap .color-empty {
+  fill: #efede4;
+}
+.react-calendar-heatmap .color-scale-1 {
+  fill: #dcfbc2;
+}
+.react-calendar-heatmap .color-scale-2 {
+  fill: #c0fa91;
+}
+.react-calendar-heatmap .color-scale-3 {
+  fill: #9cff50;
+}
+.react-calendar-heatmap .color-scale-4 {
+  fill: #5cc52a;
+}

@@ -1,111 +1,147 @@
-import { useEffect, useState } from "react";
-import BannerSection from "../components/PublicComponents/BannerSection";
-import Footer from "../components/PublicComponents/Footer";
-import QuestionTable from "../components/Question/QuestionTable";
-import QuestionSearchBar from "../components/Question/QuestionSearchBar";
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
+import { useMemo } from 'react';
+import { articlesApi, errorMessage } from '../api';
+import { useAuth } from '../auth/AuthContext';
+import Container from '../components/layout/Container';
+import { Button, Chip, EmptyState, Loading, PageTitle, SearchField } from '../components/ui';
+import { FILTERS, filterArticles, matchArticle, sortArticles } from '../features/board/board';
+import ListToolbar from '../features/board/ListToolbar';
+import QuestionList from '../features/board/QuestionList';
+import { useListParams } from '../features/board/useListParams';
+import { useProblemIndex } from '../features/problems/useProblemIndex';
+import LoginGate from '../features/problems/LoginGate';
+import { useApi } from '../lib/useApi';
+import { useTitle } from '../lib/useTitle';
 
+const shorten = (text, max = 24) => (text.length > max ? `${text.slice(0, max)}…` : text);
 
-const AllQuestions = () => {
-  const [questions, setQuestions] = useState([]);
-  const [filtered, setFiltered] = useState([]);
-
-  useEffect(() => {
-    const fetchQuestions = async () => {
-      try {
-        console.log("질문 목록 요청 시작");
-        const res = await fetch(`${API_BASE}/article/findByAll`, {
-          method: "GET",
-          credentials: "include", // 쿠키를 포함하여 요청
-          headers: {
-            "Cache-Control": "no-cache" // 캐시 방지
-          }
-        });
-        
-        console.log("질문 목록 응답 상태:", res.status);
-        
-        if (!res.ok) {
-          if (res.status === 401) {
-            console.error("인증 오류: 로그인이 필요합니다.");
-            // 401 에러 시 사용자에게 알림
-            alert("로그인이 필요한 서비스입니다. 로그인 후 다시 시도해주세요.");
-            return;
-          }
-          throw new Error("질문 목록을 불러오지 못했습니다.");
+function NoMatch({ query, filter, onClearQuery }) {
+  if (query) {
+    return (
+      <EmptyState
+        art="search"
+        title={`‘${shorten(query)}’에 맞는 질문이 없어요`}
+        action={
+          <Button variant="outline" pill size="sm" onClick={onClearQuery}>
+            검색어 지우기
+          </Button>
         }
+      >
+        제목, 작성자, 문제 제목이나 번호(#12)로 찾을 수 있어요.
+      </EmptyState>
+    );
+  }
+  if (filter === 'mine') {
+    return (
+      <EmptyState
+        art="empty"
+        title="아직 쓴 질문이 없어요"
+        action={
+          <Button variant="outline" pill size="sm" to="/questions/new">
+            질문하기
+          </Button>
+        }
+      >
+        풀다가 막힌 문제가 있으면 물어보세요.
+      </EmptyState>
+    );
+  }
+  return (
+    <EmptyState art="done" title="답을 기다리는 질문이 없어요">
+      모든 질문에 댓글이 하나 이상 달렸어요.
+    </EmptyState>
+  );
+}
 
-        const data = await res.json();
-        console.log("질문 목록 데이터:", data);
+function Board({ username }) {
+  const { data, error, reload } = useApi(() => articlesApi.list(), []);
+  const { byId } = useProblemIndex();
+  const [{ q, filter, sort, page }, update] = useListParams();
 
-        // 백엔드 응답을 프론트 형식에 맞게 매핑
-        const mapped = data.map((q) => ({
-          id: q.id,
-          problemNumber: q.problemNumber,
-          problemId: q.problemId,
-          title: q.title,
-          content: "", // content는 상세 요청에서 받으므로 여기선 생략
-          code: "",    // code도 생략
-          memberId: q.memberId,
-          likes: q.likes,
-          updateDate: q.updateDate,
-          commentCount: q.commentsNumber,
-        }));
+  const visible = useMemo(() => {
+    if (!data) return [];
+    const matched = filterArticles(data, filter, username).filter((a) => matchArticle(a, byId.get(a.problemId), q));
+    return sortArticles(matched, sort);
+  }, [data, filter, username, q, byId, sort]);
 
-        setQuestions(mapped);
-        setFiltered(mapped);
-      } catch (err) {
-        console.error("❌ 에러:", err);
-        alert("질문 데이터를 불러오는 중 오류가 발생했습니다.");
-      }
-    };
-
-    fetchQuestions();
-  }, []);
-
-  // 검색 필터 처리 함수
-  const handleSearch = (filter, keyword) => {
-    const lowerKeyword = keyword.toLowerCase();
-
-    const result = questions.filter((q) => {
-      if (!keyword.trim()) return true;
-
-      switch (filter) {
-        case "제목":
-          return q.title.toLowerCase().includes(lowerKeyword);
-        case "문제 번호":
-          return q.problemNumber.toString().includes(lowerKeyword);
-        case "작성자":
-          return q.memberId.toLowerCase().includes(lowerKeyword);
-        default: // 전체
-          return (
-            q.title.toLowerCase().includes(lowerKeyword) ||
-            q.problemNumber.toString().includes(lowerKeyword) ||
-            q.memberId.toLowerCase().includes(lowerKeyword)
-          );
-      }
-    });
-
-    setFiltered(result);
-  };
+  if (error && !data) {
+    return (
+      <EmptyState
+        art="error"
+        title="질문을 불러오지 못했어요"
+        action={
+          <Button variant="outline" onClick={reload}>
+            다시 불러오기
+          </Button>
+        }
+      >
+        {errorMessage(error)}
+      </EmptyState>
+    );
+  }
+  if (!data) return <Loading label="질문을 불러오는 중이에요" />;
+  if (!data.length) {
+    return (
+      <EmptyState art="empty" title="아직 올라온 질문이 없어요" action={<Button to="/questions/new">질문하기</Button>}>
+        문제를 풀다 막히면 첫 질문을 남겨 보세요.
+      </EmptyState>
+    );
+  }
 
   return (
-    <div className="w-full">
-      <BannerSection />
-
-      {/* 질문 리스트 페이지 */}
-      <div className="min-h-screen bg-gray-50 flex justify-center">
-        <div className="w-full max-w-5xl px-4 py-6">
-          {/* 검색 & 필터링 컴포넌트 */}
-          <QuestionSearchBar onSearch={handleSearch} />
-
-          {/* 질문 테이블 표시 */}
-          <QuestionTable questions={filtered} />
-        </div>
+    <div className="mt-10 sm:mt-12">
+      <SearchField
+        value={q}
+        onChange={(value) => update({ q: value })}
+        onSubmit={() => document.activeElement?.blur()}
+        placeholder="제목, 작성자, 문제 번호로 찾아보세요"
+      />
+      <div role="group" aria-label="질문 거르기" className="mt-4 flex flex-wrap gap-2">
+        {FILTERS.map((f) => (
+          <Chip key={f.value} selected={filter === f.value} onClick={() => update({ filter: f.value })}>
+            {f.label}
+          </Chip>
+        ))}
       </div>
-
-      <Footer />
+      <QuestionList
+        className="mt-10"
+        toolbar={<ListToolbar label={q.trim() ? '검색 결과' : '질문'} count={visible.length} sort={sort} onSort={(value) => update({ sort: value })} />}
+        articles={visible}
+        problemsById={byId}
+        page={page}
+        onPageChange={(next) => update({ page: next })}
+        empty={<NoMatch query={q.trim()} filter={filter} onClearQuery={() => update({ q: '' })} />}
+      />
     </div>
   );
-};
+}
 
-export default AllQuestions;
+export default function AllQuestions() {
+  useTitle('질문');
+  const { user, status } = useAuth();
+
+  return (
+    <Container className="py-12 sm:py-16">
+      <PageTitle
+        title="Questions"
+        aside={
+          status === 'authenticated' && (
+            <Button to="/questions/new" pill>
+              질문하기
+            </Button>
+          )
+        }
+      >
+        문제를 풀다 막힌 곳을 묻고,{' '}
+        <br className="sm:hidden" />
+        아는 건 답해 주는 곳이에요.
+      </PageTitle>
+      {status === 'loading' && <Loading />}
+      {status === 'guest' && (
+        <LoginGate title="로그인하면 질문을 볼 수 있어요" className="mt-8">
+          질문과 댓글은 로그인한 사람에게만 보여요.
+        </LoginGate>
+      )}
+      {status === 'authenticated' && <Board username={user.username} />}
+    </Container>
+  );
+}
